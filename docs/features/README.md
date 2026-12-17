@@ -78,6 +78,33 @@ The demo connects three actions:
 
 ![Action configuration](../screenshots/project-actions.png)
 
+## Conditional fields and task triggers
+
+Conditions control two different things:
+
+| Rule | Evaluates | Result | Example |
+| --- | --- | --- | --- |
+| **Field visibility — Show only if** | Another field's current answer in the same form | Shows or hides a question as the user fills in the form | Show Bulk order quote only when Units is greater than `10` |
+| **Task trigger — When a value changes** | An update to a watched sheet column | Creates or refreshes tasks for the action's assigned users | When Status becomes `Pending`, create a Review Pending Orders task |
+
+### Conditional form fields
+
+Each editable form field can have a **Show only if** rule referencing another editable field in that form. Supported comparisons depend on the source type: equals/not equals, matches any/none of a list, numeric comparisons, date before/after comparisons, and empty/answered checks. A rule references one source field; the editor prevents circular dependencies.
+
+**Example:** label the Revenue form field **Bulk order quote**, then show it only when **Units > 10**. At 5 units it stays hidden; at 12 units it appears. The shared sheet column keeps its Revenue name. In the form UI, hidden questions are excluded from the current visible-field validation and submission path.
+
+![Conditional field rule: show Bulk order quote when Units is greater than 10](../screenshots/conditional-field.png)
+
+### Conditional task creation
+
+An action can watch one column and run when its new value matches a condition. Supported choices include equality, inequality, a list of matching/excluded values, numeric/date comparisons where applicable, and **Any change**. The action's assignments determine who receives the task.
+
+**Example:** watch **Status**, choose **Equals specific value**, and enter `Pending`. Changing an order from Draft to Pending creates a review task. Changing it to Completed does not match that review trigger. A separate action watching Processing can handle fulfilment on the same order.
+
+![Review Pending Orders trigger watching Status for the value Pending](../screenshots/conditional-task-trigger.png)
+
+A date condition evaluates when its watched value changes; it is not a scheduled timer. A task's optional due date is a separate setting. Field visibility changes the questions in a form; it does not create tasks.
+
 ## Charts
 
 | Chart | Useful for |

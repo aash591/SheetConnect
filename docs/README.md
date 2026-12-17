@@ -50,6 +50,14 @@ Connect a form to its sheet, choose a trigger, and assign it to the people respo
 
 ![Review Pending Orders action assigned to Alex Morgan](screenshots/project-actions.png)
 
+### Conditional fields and tasks
+
+Show questions only when another answer matches a rule, and create assigned tasks when a watched sheet value changes. Follow the [conditional field example](how-to/README.md#show-a-form-field-conditionally) or [task trigger setup](how-to/README.md#configure-and-check-the-trigger-condition).
+
+![Conditional form field using a numeric comparison](screenshots/conditional-field.png)
+
+![Task trigger matching Status to Pending](screenshots/conditional-task-trigger.png)
+
 ### Charts and breakdowns
 
 Compare regional revenue and inspect the values behind the visualization.

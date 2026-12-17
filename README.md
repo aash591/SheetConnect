@@ -10,6 +10,7 @@ SheetConnect brings sheets, forms, assigned tasks, and charts into one workspace
 
 - **Sheets:** organize and edit data with [11 column types](docs/features/README.md#column-data-types), formulas, formatting, validation, and Excel import/export.
 - **Actions:** build forms, trigger tasks from row or field changes, and assign work to people or teams.
+- **Conditions:** [show form fields based on answers and create tasks when values match a rule](docs/features/README.md#conditional-fields-and-task-triggers).
 - **Charts:** turn your data into bar, line, donut, number, and pivot views.
 - **Teams:** control project access and give each person the forms, tasks, and charts they need.
 - **Public forms:** collect responses through a shareable link, without requiring a login.

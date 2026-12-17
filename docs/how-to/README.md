@@ -115,6 +115,20 @@ Use the automatically created Admins team for people who need full project acces
 
 Manual form fields must be editable. Configure the sheet's column settings when you need to change data types or choices.
 
+## Show a form field conditionally
+
+Example: show **Bulk order quote** only for orders with more than 10 units.
+
+1. Edit the form action and open **Fields**. Include an editable Number field named Units and another numeric field for the quote.
+2. Expand the quote field. You can use the demo's Revenue column and set **Label on this form** to Bulk order quote.
+3. Turn on **Show only if**. Choose **Units** as the source field.
+4. Choose **Mathematical comparison**, **Greater than**, and enter `10`.
+5. Click **Done**, then save the action. Open **Preview** or the form and try Units = `5`, then `12`: the quote question should appear only for `12`.
+
+![Show only if rule using Units greater than 10 for the Bulk order quote field](../screenshots/conditional-field.png)
+
+Other useful rules include showing Delivery instructions when Delivery method equals Courier, or showing a follow-up question when Contact Email **Has any answer**. Add those source/target fields to your form before creating their rules. Operators vary by the source column's type.
+
 ## Turn a status change into a task
 
 1. Create another form action on the same sheet, such as **Review Pending Orders**.
@@ -130,6 +144,25 @@ An optional due-date setting uses a date column, an offset, and a time of day. T
 The demo review action uses the Sales Orders sheet and is assigned to Alex Morgan:
 
 ![Review Pending Orders configuration showing the source sheet, field-change trigger, and assigned user](../screenshots/project-actions.png)
+
+### Configure and check the trigger condition
+
+In **Edit Action → Settings**, set:
+
+| Setting | Example value |
+| --- | --- |
+| When should this run? | When a value changes |
+| Watch this column | Status |
+| Trigger condition | Equals specific value |
+| Changes to value | Pending |
+
+Open **Permissions** and assign the reviewers, then save. Change a test row's Status from Draft to Pending and check an assignee's **Tasks View**. Use a fresh test row to distinguish a new task from an existing task for that row and action.
+
+![Conditional task trigger configuration for Status becoming Pending](../screenshots/conditional-task-trigger.png)
+
+For a high-value review action, watch Revenue and choose **Mathematical comparison → Greater than → 10000**. A change to `12000` matches; a change to `8000` does not. For several accepted statuses, use **Equals any of these** and provide the accepted values. Use **Any change** when every update to the watched column should qualify.
+
+These are event-based checks on the watched column. A date becoming older than today does not create a task by itself; configure due dates separately. **Show only if** rules affect form questions and do not replace the action's task trigger.
 
 ## Share a public form
 
