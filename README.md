@@ -8,13 +8,13 @@ SheetConnect brings sheets, forms, assigned tasks, and charts into one workspace
 
 ## From data to done
 
-- **Sheets:** organize and edit data with [11 column types](docs/features/README.md#column-data-types), formulas, formatting, validation, and Excel import/export.
-- **Actions:** build forms, trigger tasks from row or field changes, and assign work to people or teams.
-- **Conditions:** [show form fields based on answers and create tasks when values match a rule](docs/features/README.md#conditional-fields-and-task-triggers).
-- **Charts:** turn your data into bar, line, donut, number, and pivot views.
-- **Teams:** control project access and give each person the forms, tasks, and charts they need.
-- **Public forms:** collect responses through a shareable link, without requiring a login.
-- **Excel export:** download spreadsheets and task reports as Excel files for sharing and reporting.
+- **[Sheets](docs/features/README.md#projects-and-sheets):** organize and edit data with [11 column types](docs/features/README.md#column-data-types), formulas, formatting, validation, and Excel import/export.
+- **[Actions](docs/features/README.md#actions-and-tasks):** build forms, trigger tasks from row or field changes, and assign work to people or teams.
+- **[Conditions](docs/features/README.md#conditional-fields-and-task-triggers):** show form fields based on answers and create tasks when values match a rule.
+- **[Charts](docs/features/README.md#charts):** turn your data into bar, line, donut, number, and pivot views.
+- **[Teams](docs/features/README.md#teams-and-permissions):** control project access and give each person the forms, tasks, and charts they need.
+- **[Public forms](docs/how-to/README.md#share-a-public-form):** collect responses through a shareable link, without requiring a login.
+- **[Excel export](docs/features/README.md#excel-export):** download spreadsheets and task reports as Excel files for sharing and reporting.
 
 ### Spreadsheet workspace
 

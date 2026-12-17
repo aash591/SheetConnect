@@ -143,6 +143,12 @@ The project selector scopes the dashboard to a project or all available projects
 
 ![Task dashboard with a manual form and tasks grouped by action](../screenshots/dashboard-tasks.png)
 
+## Excel export
+
+Download spreadsheet data as an `.xlsx` workbook or export task reports from **Dashboard → Tasks View → Export Excel**. Spreadsheet exports preserve supported cell formatting, column widths, and row heights. Task reports help share assigned work outside the app.
+
+![Tasks View with the Export Excel control above the assigned tasks](../screenshots/dashboard-tasks.png)
+
 ## Files, transfers, and account tools
 
 Attachments use either local storage or Supabase Storage. Project ZIP exports can include sheet structure, actions, teams, charts, data, and attachments; import recreates the selected project content. Project duplication is also available.
