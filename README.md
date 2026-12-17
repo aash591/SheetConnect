@@ -27,18 +27,20 @@ Edit your data in the Univer sheet interface, with familiar cells, formulas, and
 
 ## Why SheetConnect?
 
-SheetConnect grew out of trying Airtable and NocoDB and running into limits for this workflow. The goal: a self-hosted spreadsheet workspace where forms, assigned tasks, and charts work together around your data.
+I tried Airtable and NocoDB while developing this idea. I wanted **Excel-style editing for the people managing data, and focused forms and assigned tasks for the people doing the work**, on my own server.
 
-| | SheetConnect | Airtable | NocoDB |
+For example: **New order → Review → Fulfilment → Completed.** Each stage opens a form for the assigned person, updates the same order, and can trigger the next task. Staff work from their task queue while managers work from the sheet and charts.
+
+| What matters | SheetConnect | Airtable | NocoDB |
 | --- | --- | --- | --- |
-| Main workspace | Univer spreadsheet + assigned-task inbox | Relational bases + Interface Designer | Database views + interfaces |
-| Hosting | Your Node.js server and PostgreSQL | Managed cloud | Cloud or self-hosted |
-| Entry-tier records | Capacity depends on your deployment | Free: 1,000 records per base | Cloud Free: 1,000 records; Community: unlimited records and seats |
-| Workflows | Row/field triggers create assigned form tasks | Free: 100 automation runs per workspace/month | Cloud Free: 100 automation runs; Community: 2 workflows per base |
+| **Spreadsheet calculations** | Formulas in individual cells, ranges such as `SUM(F2:F20)`, and cell formatting through Univer | Formula fields apply to records; cross-record calculations use linked records and lookups | Computed formula fields reference named fields and linked records |
+| **Staff-facing workflow** | Actions define the form, trigger, and assignees; task queues and submission history are built in | Configure record-review pages, current-user filters, and automations | Build record-review, form, and detail pages with apps and workflows |
+| **Stage handoffs** | Submitting a task form can change a status and trigger the next assigned action on that row | Assemble the handoff with record updates, automations, and interface actions | Assemble the handoff with record-change workflows and app pages |
+| **Self-hosted access controls** | Project teams, sheet protection, and action/chart assignments in this app | Managed cloud service | Community includes roles; Business adds teams and table/field permissions |
 
-Both alternatives offer forms, automation, and interfaces; their availability and limits depend on the plan. NocoDB Community also allows two interfaces per workspace. SheetConnect's scope is narrower, with hosting and maintenance handled by you.
+The main gap SheetConnect addresses is **a cell-based spreadsheet and an assigned-form workflow packaged together**. Airtable and NocoDB can build review workflows too; SheetConnect supplies this particular workflow directly instead of asking you to design its task screens. You manage its hosting and maintenance.
 
-Checked December 17, 2026 against [Airtable's plan overview](https://support.airtable.com/articles/2277136852-airtable-plans-overview) and [NocoDB's Cloud and self-hosted plans](https://nocodb.com/pricing). Limits can change.
+Sources checked December 17, 2026: [Airtable formulas](https://support.airtable.com/articles/8772429326-getting-started-with-the-airtable-formula-field), [record updates and interfaces](https://support.airtable.com/articles/3684762465-Updating-records-using-a-form-in-Airtable), [NocoDB formulas](https://nocodb.com/docs/product/tables/fields/field-types/formula/formula), [review/form apps](https://product-feed.nocodb.com/docs/classic-apps), and [self-hosted feature tiers](https://nocodb.com/pricing).
 
 ## Built with
 
