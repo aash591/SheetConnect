@@ -10,7 +10,7 @@ SheetConnect connects spreadsheet data, forms, tasks, and charts in a project wo
 
 ## Product tour
 
-These screenshots use the Northstar Sales demo: 72 fictional orders, five charts, and three actions assigned to Alex Morgan.
+These screenshots use the Northstar Sales demo with fictional orders, five charts, and three actions assigned to Alex Morgan. The [animated walkthrough](assets/demo.gif) also follows a new order through form submission and into the Submissions tab.
 
 ### Sign in
 
@@ -29,6 +29,22 @@ See assigned charts together, including revenue totals, order status, and region
 Open the new-order form or work through review and fulfilment tasks grouped by action.
 
 ![New-order form and 17 assigned review and fulfilment tasks](screenshots/dashboard-tasks.png)
+
+### Submit a form
+
+Enter a fictional order in Capture New Order, then submit the response to its connected sheet.
+
+![Completed order form ready to submit](screenshots/form-submission.png)
+
+![Successful submission confirmation](screenshots/submission-success.png)
+
+### Find your submissions
+
+The saved order appears in **Submissions** with View and Edit actions. Editing depends on the action's response-editing permissions.
+
+![Submissions tab showing the newly submitted NS-DEMO-1073 order](screenshots/submissions-tab.png)
+
+![Saved order opened from the Submissions tab](screenshots/submission-detail.png)
 
 ### Spreadsheet workspace
 

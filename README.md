@@ -4,7 +4,13 @@
 
 SheetConnect brings sheets, forms, assigned tasks, and charts into one workspace. Collect information, route it to the right people, and track progress from the same data.
 
-![SheetConnect dashboard showing revenue, order status, and sales charts](docs/screenshots/dashboard-overview.png)
+## See it in action
+
+Spreadsheet → conditional fields → assigned tasks → form submission → submission history → charts.
+
+![Animated SheetConnect demo showing spreadsheet editing, column types, conditional fields, task triggers, a real form submission, the saved entry in Submissions, and charts](docs/assets/demo.gif)
+
+[View the screenshot tour](docs/README.md#product-tour)
 
 ## From data to done
 
@@ -15,16 +21,6 @@ SheetConnect brings sheets, forms, assigned tasks, and charts into one workspace
 - **[Teams](docs/features/README.md#teams-and-permissions):** control project access and give each person the forms, tasks, and charts they need.
 - **[Public forms](docs/how-to/README.md#share-a-public-form):** collect responses through a shareable link, without requiring a login.
 - **[Excel export](docs/features/README.md#excel-export):** download spreadsheets and task reports as Excel files for sharing and reporting.
-
-### Spreadsheet workspace
-
-Edit your data in the Univer sheet interface, with familiar cells, formulas, and formatting tools.
-
-![Univer spreadsheet interface showing the Sales Orders sheet](docs/screenshots/sales-sheet.png)
-
-### Assigned work
-
-![Assigned tasks grouped by workflow, alongside the new-order form](docs/screenshots/dashboard-tasks.png)
 
 ## Why SheetConnect?
 
@@ -58,4 +54,4 @@ One application for the UI and API, with JWT sessions, optional Google sign-in, 
 | [Architecture](docs/architecture/README.md) | Code layout, data model, and request flows |
 | [Product tour](docs/README.md) | Login, spreadsheets, action configuration, and more screenshots |
 
-Screenshots show the Northstar Sales demo with 72 fictional orders, five charts, and three assigned actions.
+The animated tour uses fictional Northstar Sales data and includes a real submission in the local demo.
