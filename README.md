@@ -8,9 +8,9 @@ SheetConnect brings sheets, forms, assigned tasks, and charts into one workspace
 
 Live app recording: spreadsheet editing → conditional fields → assigned tasks → form submission → submission history → charts.
 
-<img src="docs/assets/demo.gif" alt="Autoplaying live SheetConnect recording with cursor movements, menus, typing, form submission, saved responses, and chart animations" width="960" height="540">
+<img src="docs/assets/demo.webp" alt="Autoplaying live SheetConnect recording with cursor movements, menus, typing, form submission, saved responses, and chart animations" width="960" height="540">
 
-[Video version](docs/assets/demo.webm) · [View the screenshot tour](docs/README.md#product-tour)
+[View the screenshot tour](docs/README.md#product-tour)
 
 ## From data to done
 

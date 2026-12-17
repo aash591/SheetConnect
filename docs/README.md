@@ -10,7 +10,7 @@ SheetConnect connects spreadsheet data, forms, tasks, and charts in a project wo
 
 ## Product tour
 
-These screenshots use the Northstar Sales demo with fictional orders, five charts, and three actions assigned to Alex Morgan. The [live animated recording](assets/demo.gif) shows cursor movements, opening menus, typing, form submission, saved responses, and chart transitions. A [video version](assets/demo.webm) is also available.
+These screenshots use the Northstar Sales demo with fictional orders, five charts, and three actions assigned to Alex Morgan. The [live animated recording](assets/demo.webp) shows cursor movements, opening menus, typing, form submission, saved responses, and chart transitions.
 
 ### Sign in
 
