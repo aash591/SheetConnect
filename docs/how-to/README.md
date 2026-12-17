@@ -57,6 +57,44 @@ For an order workflow, start with Order, Customer, Region, Product, Revenue, Uni
 
 ![Example Sales Orders sheet with customer, region, revenue, and status columns](../screenshots/sales-sheet.png)
 
+## Choose and configure column types
+
+The [column type reference](../features/README.md#column-data-types) lists all 11 types and their settings. To configure a column through the form builder:
+
+1. Open your project → **Actions**, then create a form action or select one and choose **Edit Action**.
+2. On **Fields**, select the source sheet. Use **Add field** to add a field, or expand an existing field such as Revenue.
+3. Open **Field type** beside the column name. Pick a type; scroll the menu for the remaining options.
+4. Expand **More settings** to configure that type. Some types show their settings directly.
+5. Set the form's label, required setting, and visibility rule as needed, then save your changes.
+
+![Open Field type menu in the Capture New Order form builder](../screenshots/column-types.png)
+
+For Revenue, choose **Number**. Set a minimum of `0` if negative amounts should be rejected by the form, leave the maximum empty if there is no upper bound, and enable comma separators for readability.
+
+![Number type's More settings panel with range and formatting options](../screenshots/column-number-settings.png)
+
+### Pick types for an order workflow
+
+| Column | Suggested type | Setup |
+| --- | --- | --- |
+| Order | Text | Keep identifiers such as `NS-1001` as text |
+| Customer | Text | Add a character or word limit if needed |
+| Revenue | Number | Minimum `0`; comma separators on |
+| Units | Number | Minimum `1` |
+| Status | Single Select | Add Pending, Processing, and Completed |
+| Tags | Multi Select | Add reusable tags or source choices from another sheet column |
+| Order Date | Date & Time | Choose a date pattern for chart grouping |
+| Follow-up Date | Date & Time | Use as an action's due-date source |
+| Contact Email | Email | Restrict domains only when the workflow requires it |
+| Website | URL | Require HTTPS if appropriate |
+| Invoice | Attachment | Choose Documents and a suitable maximum file size |
+| Created / Last Updated | Created At / Updated At | Select the timestamp display format |
+| Created By / Updated By | Who Did | Select which person to track |
+
+For choices maintained in another sheet, choose a table-backed option source and its sheet/column rather than typing the options manually. This supplies choice values; it is not a separate Relation type in the selector.
+
+**Column changes affect the shared sheet and its connected forms.** A custom form label changes only that form's presentation. Changing the type does not convert existing values, so review existing data and dependent charts/actions before changing an established column.
+
 ## Add users and teams
 
 1. Use **Users** to create the accounts you need. A super admin can manage users; `npm run create-admin` also creates users or changes an existing account's role.

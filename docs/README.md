@@ -36,6 +36,14 @@ Manage the underlying orders in an editable spreadsheet with typed columns.
 
 ![Sales Orders spreadsheet](screenshots/sales-sheet.png)
 
+### Column types and validation
+
+Pick a field type in the form builder, then configure its validation and display settings. See the [type reference](features/README.md#column-data-types) and [setup steps](how-to/README.md#choose-and-configure-column-types).
+
+![Field type selector with text, numeric, date, tracking, attachment, and choice types](screenshots/column-types.png)
+
+![Number column range and formatting settings](screenshots/column-number-settings.png)
+
 ### Action configuration
 
 Connect a form to its sheet, choose a trigger, and assign it to the people responsible.

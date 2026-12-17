@@ -12,6 +12,34 @@ Sheet protection adds controls over cells and ranges. Spreadsheet import and exp
 
 ![Sales Orders sheet](../screenshots/sales-sheet.png)
 
+## Column data types
+
+Choose from 11 column types. The type determines how a connected form displays the field; its settings supply validation, choices, or automatic tracking behavior.
+
+| Type | Use it for | Available settings |
+| --- | --- | --- |
+| **Text** | Names, references, and descriptions | Minimum/maximum characters and words |
+| **Number** | Revenue, quantities, and other numeric values | Minimum/maximum value and comma separators |
+| **Date & Time** | Order dates, appointments, and task due dates | Date/time display patterns, custom formats, year range, and time range |
+| **Created At** | Tracking when an entry was created | Creation timestamp display format |
+| **Updated At** | Tracking when an entry was last changed | Modification timestamp display format |
+| **Who Did** | Tracking the person responsible | Created By or Updated By |
+| **Attachment** | Files, images, and supporting documents | File categories or extensions, maximum size, and optional image compression |
+| **Single Select** | One status, region, or category | Manual options or options from a sheet column; dropdown or radio presentation |
+| **Multi Select** | Several tags, interests, or categories | Manual options or options from a sheet column; searchable selection or list presentation |
+| **Email** | Contact email addresses | Allowed and excluded domains |
+| **URL** | Website or document links | Allowed/excluded domains and an HTTPS requirement |
+
+![Column type selector in the action editor; scroll the menu to see more types](../screenshots/column-types.png)
+
+Expand **More settings** to configure the selected type. For Number, this exposes the allowed range and comma formatting:
+
+![Number column settings showing minimum, maximum, and comma separator controls](../screenshots/column-number-settings.png)
+
+Column names, types, and settings belong to the shared sheet. A form can give a field its own label, required setting, read-only mode, and visibility rule. Formula calculations are entered in spreadsheet cells rather than selected as a separate column type.
+
+Changing a column's type does not convert existing values. Use numeric columns for chart sums/averages, date columns for date grouping and task due dates, and choice columns when you want consistent categories. Who Did fields are excluded from public forms.
+
 ## Teams and permissions
 
 Teams belong to a project. A new project automatically gets an **Admins** team. Other teams can represent groups such as Sales, Operations, or Reviewers.

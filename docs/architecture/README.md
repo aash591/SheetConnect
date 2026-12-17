@@ -66,6 +66,8 @@ Paths in this table are relative to the repository root.
 
 An action in the UI is stored as a **workflow** in the code and database.
 
+Column definitions store a `dataType` and type-specific settings in `table_columns.data.config`. The form builder uses the shared type registry to select a renderer and settings panel. Form-specific labels, required flags, read-only modes, and visibility rules live in the workflow's field configuration. See the [11 supported column types](../features/README.md#column-data-types).
+
 Spreadsheet rows use sparse cell storage. `table_rows` carries row-level metadata; cell payloads live in `sheet_cells`. Read services hydrate cells into the row shape expected by the UI. The database also contains table-builder and legacy dynamic-table data paths, so new sheet integrations should follow the current sheet read/write services rather than assume one physical SQL table per sheet contains its complete state.
 
 ## Spreadsheet read and write flow
