@@ -8,7 +8,7 @@ SheetConnect brings sheets, forms, assigned tasks, and charts into one workspace
 
 Spreadsheet → conditional fields → assigned tasks → form submission → submission history → charts.
 
-![Animated SheetConnect demo showing spreadsheet editing, column types, conditional fields, task triggers, a real form submission, the saved entry in Submissions, and charts](docs/assets/demo.gif)
+<img src="docs/assets/demo.gif" alt="Autoplaying SheetConnect walkthrough: sheets, conditional forms, assigned tasks, form submission, submission history, and charts" width="960" height="540">
 
 [View the screenshot tour](docs/README.md#product-tour)
 

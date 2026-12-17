@@ -10,7 +10,12 @@ Columns support text, numbers, dates, email, URLs, single and multiple choices, 
 
 Sheet protection adds controls over cells and ranges. Spreadsheet import and export help move data into and out of a project.
 
-![Sales Orders sheet](../screenshots/sales-sheet.png)
+<details>
+<summary>View screenshot: Sales Orders sheet</summary>
+
+<a href="../screenshots/sales-sheet.png"><img src="../screenshots/sales-sheet.png" alt="Sales Orders sheet" width="640"></a>
+
+</details>
 
 ## Column data types
 
@@ -30,11 +35,21 @@ Choose from 11 column types. The type determines how a connected form displays t
 | **Email** | Contact email addresses | Allowed and excluded domains |
 | **URL** | Website or document links | Allowed/excluded domains and an HTTPS requirement |
 
-![Column type selector in the action editor; scroll the menu to see more types](../screenshots/column-types.png)
+<details>
+<summary>View screenshot: Column type selector in the action editor; scroll the menu to see more types</summary>
+
+<a href="../screenshots/column-types.png"><img src="../screenshots/column-types.png" alt="Column type selector in the action editor; scroll the menu to see more types" width="640"></a>
+
+</details>
 
 Expand **More settings** to configure the selected type. For Number, this exposes the allowed range and comma formatting:
 
-![Number column settings showing minimum, maximum, and comma separator controls](../screenshots/column-number-settings.png)
+<details>
+<summary>View screenshot: Number column settings showing minimum, maximum, and comma separator controls</summary>
+
+<a href="../screenshots/column-number-settings.png"><img src="../screenshots/column-number-settings.png" alt="Number column settings showing minimum, maximum, and comma separator controls" width="640"></a>
+
+</details>
 
 Column names, types, and settings belong to the shared sheet. A form can give a field its own label, required setting, read-only mode, and visibility rule. Formula calculations are entered in spreadsheet cells rather than selected as a separate column type.
 
@@ -76,7 +91,12 @@ The demo connects three actions:
 2. **Review Pending Orders** — review rows whose status becomes Pending; submission changes the status to Processing.
 3. **Confirm Order Fulfilment** — review Processing rows; submission changes the status to Completed.
 
-![Action configuration](../screenshots/project-actions.png)
+<details>
+<summary>View screenshot: Action configuration</summary>
+
+<a href="../screenshots/project-actions.png"><img src="../screenshots/project-actions.png" alt="Action configuration" width="640"></a>
+
+</details>
 
 ## Conditional fields and task triggers
 
@@ -93,7 +113,12 @@ Each editable form field can have a **Show only if** rule referencing another ed
 
 **Example:** label the Revenue form field **Bulk order quote**, then show it only when **Units > 10**. At 5 units it stays hidden; at 12 units it appears. The shared sheet column keeps its Revenue name. In the form UI, hidden questions are excluded from the current visible-field validation and submission path.
 
-![Conditional field rule: show Bulk order quote when Units is greater than 10](../screenshots/conditional-field.png)
+<details>
+<summary>View screenshot: Conditional field rule: show Bulk order quote when Units is greater than 10</summary>
+
+<a href="../screenshots/conditional-field.png"><img src="../screenshots/conditional-field.png" alt="Conditional field rule: show Bulk order quote when Units is greater than 10" width="640"></a>
+
+</details>
 
 ### Conditional task creation
 
@@ -101,7 +126,12 @@ An action can watch one column and run when its new value matches a condition. S
 
 **Example:** watch **Status**, choose **Equals specific value**, and enter `Pending`. Changing an order from Draft to Pending creates a review task. Changing it to Completed does not match that review trigger. A separate action watching Processing can handle fulfilment on the same order.
 
-![Review Pending Orders trigger watching Status for the value Pending](../screenshots/conditional-task-trigger.png)
+<details>
+<summary>View screenshot: Review Pending Orders trigger watching Status for the value Pending</summary>
+
+<a href="../screenshots/conditional-task-trigger.png"><img src="../screenshots/conditional-task-trigger.png" alt="Review Pending Orders trigger watching Status for the value Pending" width="640"></a>
+
+</details>
 
 A date condition evaluates when its watched value changes; it is not a scheduled timer. A task's optional due date is a separate setting. Field visibility changes the questions in a form; it does not create tasks.
 
@@ -119,9 +149,19 @@ Chart configuration selects a source sheet, grouping columns, and aggregation. S
 
 Assign charts to users or teams to show them in **Dashboard → Overview**. Deactivating a chart removes it from the active assigned charts list.
 
-![Revenue by Region bar chart with category totals and percentages](../screenshots/regional-revenue.png)
+<details>
+<summary>View screenshot: Revenue by Region bar chart with category totals and percentages</summary>
 
-![Order Status donut chart showing completed, processing, and pending orders](../screenshots/order-status.png)
+<a href="../screenshots/regional-revenue.png"><img src="../screenshots/regional-revenue.png" alt="Revenue by Region bar chart with category totals and percentages" width="640"></a>
+
+</details>
+
+<details>
+<summary>View screenshot: Order Status donut chart showing completed, processing, and pending orders</summary>
+
+<a href="../screenshots/order-status.png"><img src="../screenshots/order-status.png" alt="Order Status donut chart showing completed, processing, and pending orders" width="640"></a>
+
+</details>
 
 ## Public forms
 
@@ -139,15 +179,30 @@ Public forms expose configured form fields rather than a spreadsheet editing int
 
 The project selector scopes the dashboard to a project or all available projects.
 
-![Dashboard overview combining assigned revenue and order-status charts](../screenshots/dashboard-overview.png)
+<details>
+<summary>View screenshot: Dashboard overview combining assigned revenue and order-status charts</summary>
 
-![Task dashboard with a manual form and tasks grouped by action](../screenshots/dashboard-tasks.png)
+<a href="../screenshots/dashboard-overview.png"><img src="../screenshots/dashboard-overview.png" alt="Dashboard overview combining assigned revenue and order-status charts" width="640"></a>
+
+</details>
+
+<details>
+<summary>View screenshot: Task dashboard with a manual form and tasks grouped by action</summary>
+
+<a href="../screenshots/dashboard-tasks.png"><img src="../screenshots/dashboard-tasks.png" alt="Task dashboard with a manual form and tasks grouped by action" width="640"></a>
+
+</details>
 
 ## Excel export
 
 Download spreadsheet data as an `.xlsx` workbook or export task reports from **Dashboard → Tasks View → Export Excel**. Spreadsheet exports preserve supported cell formatting, column widths, and row heights. Task reports help share assigned work outside the app.
 
-![Tasks View with the Export Excel control above the assigned tasks](../screenshots/dashboard-tasks.png)
+<details>
+<summary>View screenshot: Tasks View with the Export Excel control above the assigned tasks</summary>
+
+<a href="../screenshots/dashboard-tasks.png"><img src="../screenshots/dashboard-tasks.png" alt="Tasks View with the Export Excel control above the assigned tasks" width="640"></a>
+
+</details>
 
 ## Files, transfers, and account tools
 
@@ -155,4 +210,9 @@ Attachments use either local storage or Supabase Storage. Project ZIP exports ca
 
 Accounts support email/password sign-in, optional Google sign-in, profile updates, password changes, and session management. The app includes a web manifest and service worker for installation; this does not provide full offline spreadsheet editing.
 
-![SheetConnect sign-in screen with email, password, and Google sign-in](../screenshots/login.png)
+<details>
+<summary>View screenshot: SheetConnect sign-in screen with email, password, and Google sign-in</summary>
+
+<a href="../screenshots/login.png"><img src="../screenshots/login.png" alt="SheetConnect sign-in screen with email, password, and Google sign-in" width="640"></a>
+
+</details>
