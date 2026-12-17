@@ -42,12 +42,7 @@ npm run dev
 
 Choose `super_admin` for the first user. Open [localhost:3000](http://localhost:3000) and sign in.
 
-<details>
-<summary>View screenshot: Sign in to SheetConnect using email and password or Google</summary>
-
-<a href="../screenshots/login.png"><img src="../screenshots/login.png" alt="Sign in to SheetConnect using email and password or Google" width="640"></a>
-
-</details>
+![Sign in to SheetConnect using email and password or Google](../screenshots/login.png)
 
 For a production Node.js run, use `npm run build` followed by `npm start`. The [Dockerfile](../../Dockerfile) builds a standalone server; [Docker Compose](../../docker-compose.yml) uses a prebuilt image, `.env.local`, port 3000, and a persistent uploads directory. Provide PostgreSQL separately.
 
@@ -60,12 +55,7 @@ For a production Node.js run, use `npm run build` followed by `npm start`. The [
 
 For an order workflow, start with Order, Customer, Region, Product, Revenue, Units, and Status. Add a date column if tasks need due dates or charts need date grouping.
 
-<details>
-<summary>View screenshot: Example Sales Orders sheet with customer, region, revenue, and status columns</summary>
-
-<a href="../screenshots/sales-sheet.png"><img src="../screenshots/sales-sheet.png" alt="Example Sales Orders sheet with customer, region, revenue, and status columns" width="640"></a>
-
-</details>
+![Example Sales Orders sheet with customer, region, revenue, and status columns](../screenshots/sales-sheet.png)
 
 ## Choose and configure column types
 
@@ -77,21 +67,11 @@ The [column type reference](../features/README.md#column-data-types) lists all 1
 4. Expand **More settings** to configure that type. Some types show their settings directly.
 5. Set the form's label, required setting, and visibility rule as needed, then save your changes.
 
-<details>
-<summary>View screenshot: Open Field type menu in the Capture New Order form builder</summary>
-
-<a href="../screenshots/column-types.png"><img src="../screenshots/column-types.png" alt="Open Field type menu in the Capture New Order form builder" width="640"></a>
-
-</details>
+![Open Field type menu in the Capture New Order form builder](../screenshots/column-types.png)
 
 For Revenue, choose **Number**. Set a minimum of `0` if negative amounts should be rejected by the form, leave the maximum empty if there is no upper bound, and enable comma separators for readability.
 
-<details>
-<summary>View screenshot: Number type's More settings panel with range and formatting options</summary>
-
-<a href="../screenshots/column-number-settings.png"><img src="../screenshots/column-number-settings.png" alt="Number type's More settings panel with range and formatting options" width="640"></a>
-
-</details>
+![Number type's More settings panel with range and formatting options](../screenshots/column-number-settings.png)
 
 ### Pick types for an order workflow
 
@@ -145,12 +125,7 @@ Example: show **Bulk order quote** only for orders with more than 10 units.
 4. Choose **Mathematical comparison**, **Greater than**, and enter `10`.
 5. Click **Done**, then save the action. Open **Preview** or the form and try Units = `5`, then `12`: the quote question should appear only for `12`.
 
-<details>
-<summary>View screenshot: Show only if rule using Units greater than 10 for the Bulk order quote field</summary>
-
-<a href="../screenshots/conditional-field.png"><img src="../screenshots/conditional-field.png" alt="Show only if rule using Units greater than 10 for the Bulk order quote field" width="640"></a>
-
-</details>
+![Show only if rule using Units greater than 10 for the Bulk order quote field](../screenshots/conditional-field.png)
 
 Other useful rules include showing Delivery instructions when Delivery method equals Courier, or showing a follow-up question when Contact Email **Has any answer**. Add those source/target fields to your form before creating their rules. Operators vary by the source column's type.
 
@@ -168,12 +143,7 @@ An optional due-date setting uses a date column, an offset, and a time of day. T
 
 The demo review action uses the Sales Orders sheet and is assigned to Alex Morgan:
 
-<details>
-<summary>View screenshot: Review Pending Orders configuration showing the source sheet, field-change trigger, and assigned user</summary>
-
-<a href="../screenshots/project-actions.png"><img src="../screenshots/project-actions.png" alt="Review Pending Orders configuration showing the source sheet, field-change trigger, and assigned user" width="640"></a>
-
-</details>
+![Review Pending Orders configuration showing the source sheet, field-change trigger, and assigned user](../screenshots/project-actions.png)
 
 ### Configure and check the trigger condition
 
@@ -188,12 +158,7 @@ In **Edit Action → Settings**, set:
 
 Open **Permissions** and assign the reviewers, then save. Change a test row's Status from Draft to Pending and check an assignee's **Tasks View**. Use a fresh test row to distinguish a new task from an existing task for that row and action.
 
-<details>
-<summary>View screenshot: Conditional task trigger configuration for Status becoming Pending</summary>
-
-<a href="../screenshots/conditional-task-trigger.png"><img src="../screenshots/conditional-task-trigger.png" alt="Conditional task trigger configuration for Status becoming Pending" width="640"></a>
-
-</details>
+![Conditional task trigger configuration for Status becoming Pending](../screenshots/conditional-task-trigger.png)
 
 For a high-value review action, watch Revenue and choose **Mathematical comparison → Greater than → 10000**. A change to `12000` matches; a change to `8000` does not. For several accepted statuses, use **Equals any of these** and provide the accepted values. Use **Any change** when every update to the watched column should qualify.
 
@@ -219,32 +184,17 @@ Use a distinct action name across the app. URLs come from the name: **Customer E
 
 For a monthly series, use a date column and month grouping. For a pivot, select row and column dimensions and a value aggregation.
 
-<details>
-<summary>View screenshot: Saved Revenue by Region chart with Sum aggregation and its data breakdown</summary>
-
-<a href="../screenshots/regional-revenue.png"><img src="../screenshots/regional-revenue.png" alt="Saved Revenue by Region chart with Sum aggregation and its data breakdown" width="640"></a>
-
-</details>
+![Saved Revenue by Region chart with Sum aggregation and its data breakdown](../screenshots/regional-revenue.png)
 
 ## Work from the dashboard
 
 Use the project selector to narrow the view. **Overview** shows assigned charts. **Tasks View** groups tasks by action and includes manual forms, search, sorting, and Excel export. Open a task, complete its form, and submit it. **Submissions** shows your submitted entries.
 
-<details>
-<summary>View screenshot: Overview dashboard displaying the demo admin's assigned charts</summary>
-
-<a href="../screenshots/dashboard-overview.png"><img src="../screenshots/dashboard-overview.png" alt="Overview dashboard displaying the demo admin's assigned charts" width="640"></a>
-
-</details>
+![Overview dashboard displaying the demo admin's assigned charts](../screenshots/dashboard-overview.png)
 
 The demo's **Tasks View** includes the new-order form and separate task groups for review and fulfilment:
 
-<details>
-<summary>View screenshot: Tasks View with the Capture New Order form and 17 assigned tasks</summary>
-
-<a href="../screenshots/dashboard-tasks.png"><img src="../screenshots/dashboard-tasks.png" alt="Tasks View with the Capture New Order form and 17 assigned tasks" width="640"></a>
-
-</details>
+![Tasks View with the Capture New Order form and 17 assigned tasks](../screenshots/dashboard-tasks.png)
 
 ## Export or copy a project
 
