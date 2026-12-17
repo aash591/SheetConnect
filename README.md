@@ -17,11 +17,19 @@ SheetConnect brings sheets, forms, assigned tasks, and charts into one workspace
 - **Teams:** control project access and give each person the forms, tasks, and charts they need.
 - **Public forms:** collect responses through a shareable link, without requiring a login.
 
+### Spreadsheet workspace
+
+Edit your data in the Univer sheet interface, with familiar cells, formulas, and formatting tools.
+
+![Univer spreadsheet interface showing the Sales Orders sheet](docs/screenshots/sales-sheet.png)
+
+### Assigned work
+
 ![Assigned tasks grouped by workflow, alongside the new-order form](docs/screenshots/dashboard-tasks.png)
 
 ## Built with
 
-**Next.js 16 · React 19 · TypeScript · Univer · PostgreSQL · Drizzle ORM · Recharts · Tailwind CSS**
+**[Next.js 16](https://nextjs.org/) · [React 19](https://react.dev/) · [TypeScript](https://www.typescriptlang.org/) · [Univer](https://univer.ai/) · [PostgreSQL](https://www.postgresql.org/) · [Drizzle ORM](https://orm.drizzle.team/) · [Recharts](https://recharts.github.io/) · [Tailwind CSS](https://tailwindcss.com/)**
 
 One application for the UI and API, with JWT sessions, optional Google sign-in, local or Supabase file storage, and Docker support.
 
