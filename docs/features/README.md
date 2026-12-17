@@ -1,0 +1,97 @@
+# Features
+
+[All docs](../README.md) · [How-to guide](../how-to/README.md) · [Architecture](../architecture/README.md)
+
+## Projects and sheets
+
+A project groups related sheets, actions, charts, and teams. Each sheet has column definitions and editable rows, with a Univer spreadsheet editor for formulas, formatting, filters, sorting, find and replace, and data validation.
+
+Columns support text, numbers, dates, email, URLs, single and multiple choices, attachments, and tracking fields such as created time, updated time, and who made a change. Column settings supply validation and choices to connected forms.
+
+Sheet protection adds controls over cells and ranges. Spreadsheet import and export help move data into and out of a project.
+
+![Sales Orders sheet](../screenshots/sales-sheet.png)
+
+## Teams and permissions
+
+Teams belong to a project. A new project automatically gets an **Admins** team. Other teams can represent groups such as Sales, Operations, or Reviewers.
+
+| Access level | Purpose |
+| --- | --- |
+| Super admin | Full access across projects and user management |
+| Project owner | Full access to their project |
+| Other project users | Access determined by project team membership and permissions |
+
+Team permissions cover projects, sheets, charts, actions, and team management. Membership in multiple teams combines the permissions those teams grant. Team members can have a lead or member role.
+
+**Permissions and assignments serve different purposes.** Permissions control access to project tools. Assigning an action or chart to a person or team makes it available on their dashboard. Merely creating a chart does not put it on everyone's dashboard.
+
+## Actions and tasks
+
+An action connects a form or in-app notification to a trigger and its assigned users or teams.
+
+| Trigger | Behavior |
+| --- | --- |
+| Manual / no trigger | A form users can open when needed |
+| Row created | Creates assigned tasks when a row is added |
+| Field changed | Creates tasks when the watched field meets the configured condition |
+
+Form actions use fields from a sheet. Fields can have custom labels, required settings, conditional visibility, and editable or read-only modes. Manual forms require editable fields. Optional settings allow editing after submission and team member editing.
+
+Tasks link an action, row, and assignee. They track status, priority, notes, and lifecycle dates. An optional due date comes from a date column, with an offset and time of day. Submitting a form can update a configured column to move a row into the next workflow step.
+
+In-app notifications are available as an action type. The editor lists push, email, and SMS channels as unavailable.
+
+The demo connects three actions:
+
+1. **Capture New Order** — manually enter an order.
+2. **Review Pending Orders** — review rows whose status becomes Pending; submission changes the status to Processing.
+3. **Confirm Order Fulfilment** — review Processing rows; submission changes the status to Completed.
+
+![Action configuration](../screenshots/project-actions.png)
+
+## Charts
+
+| Chart | Useful for |
+| --- | --- |
+| Bar | Comparing categories such as regions |
+| Line or area | Showing a series such as monthly revenue |
+| Pie or donut | Showing the share of each category |
+| Number card | Displaying totals and other headline metrics |
+| Pivot | Comparing row and column dimensions |
+
+Chart configuration selects a source sheet, grouping columns, and aggregation. Supported aggregations include count, distinct count, sum, and average, depending on the chart. Date grouping supports day, week, month, quarter, and year. Number cards support multiple metrics; pivots support dimension filters and display options.
+
+Assign charts to users or teams to show them in **Dashboard → Overview**. Deactivating a chart removes it from the active assigned charts list.
+
+![Revenue by Region bar chart with category totals and percentages](../screenshots/regional-revenue.png)
+
+![Order Status donut chart showing completed, processing, and pending orders](../screenshots/order-status.png)
+
+## Public forms
+
+Manual form actions can enable **Public Access** so people can submit without signing in. Responses go into the connected sheet and can feed its workflow rules.
+
+The shareable path is `/forms/<action-name-slug>`. For example, **Customer Enquiry** becomes `/forms/customer-enquiry`. The name is resolved across active actions, so use a distinct name; renaming an action changes its URL.
+
+Public forms expose configured form fields rather than a spreadsheet editing interface. Identity tracking fields (`who_did`) are excluded. The submission path checks public access and field validation, and includes honeypot, timing, and rate-limit checks.
+
+## Dashboard and submissions
+
+- **Overview:** charts assigned to the signed-in user directly or through a team.
+- **Tasks View:** manual forms and assigned tasks, with search, sorting, and Excel export.
+- **Submissions:** the user's submitted entries, with editing behavior controlled by the action settings.
+
+The project selector scopes the dashboard to a project or all available projects.
+
+![Dashboard overview combining assigned revenue and order-status charts](../screenshots/dashboard-overview.png)
+
+![Task dashboard with a manual form and tasks grouped by action](../screenshots/dashboard-tasks.png)
+
+## Files, transfers, and account tools
+
+Attachments use either local storage or Supabase Storage. Project ZIP exports can include sheet structure, actions, teams, charts, data, and attachments; import recreates the selected project content. Project duplication is also available.
+
+Accounts support email/password sign-in, optional Google sign-in, profile updates, password changes, and session management. The app includes a web manifest and service worker for installation; this does not provide full offline spreadsheet editing.
+
+![SheetConnect sign-in screen with email, password, and Google sign-in](../screenshots/login.png)

@@ -1,0 +1,7 @@
+Database Migration Steps
+
+## Update Existing Database (Schema Changes)
+Edit schema in `src/lib/drizzle/schema/`
+npm run db:generate
+npm run db:migrate
+npx drizzle-kit studio

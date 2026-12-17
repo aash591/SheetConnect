@@ -1,0 +1,55 @@
+# SheetConnect docs
+
+SheetConnect connects spreadsheet data, forms, tasks, and charts in a project workspace.
+
+| Guide | Start here when you want to… |
+| --- | --- |
+| [Features](features/README.md) | Understand sheets, teams, actions, charts, and public forms |
+| [How-to guide](how-to/README.md) | Set up the app and build your first workflow |
+| [Architecture](architecture/README.md) | Understand the code, database, and request flow |
+
+## Product tour
+
+These screenshots use the Northstar Sales demo: 72 fictional orders, five charts, and three actions assigned to Alex Morgan.
+
+### Sign in
+
+Access the workspace with email and password or the optional Google sign-in.
+
+![SheetConnect sign-in page](screenshots/login.png)
+
+### Dashboard overview
+
+See assigned charts together, including revenue totals, order status, and regional performance.
+
+![Assigned sales charts on the admin dashboard](screenshots/dashboard-overview.png)
+
+### Assigned tasks
+
+Open the new-order form or work through review and fulfilment tasks grouped by action.
+
+![New-order form and 17 assigned review and fulfilment tasks](screenshots/dashboard-tasks.png)
+
+### Spreadsheet workspace
+
+Manage the underlying orders in an editable spreadsheet with typed columns.
+
+![Sales Orders spreadsheet](screenshots/sales-sheet.png)
+
+### Action configuration
+
+Connect a form to its sheet, choose a trigger, and assign it to the people responsible.
+
+![Review Pending Orders action assigned to Alex Morgan](screenshots/project-actions.png)
+
+### Charts and breakdowns
+
+Compare regional revenue and inspect the values behind the visualization.
+
+![Revenue by Region chart and underlying breakdown](screenshots/regional-revenue.png)
+
+Use a donut chart to show how orders are distributed across statuses.
+
+![Order Status donut chart](screenshots/order-status.png)
+
+[Back to project overview](../README.md)

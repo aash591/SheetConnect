@@ -1,0 +1,67 @@
+# Dependencies
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Next.js
+.next
+out
+.vercel
+
+# Testing
+coverage
+.nyc_output
+
+# Misc
+.DS_Store
+*.pem
+*.crt
+*.key
+*.p12
+*.pfx
+*.der
+*.csr
+*.srl
+
+# Debug
+*.log
+
+# Local env files
+.env
+.env*.local
+.env.*.local
+# Secrets must stay out of the Docker build context.
+# Public build-time values are read via Docker secret mount from .env.local.
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# Documentation
+*.md
+!README.md
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Scripts (not needed in production)
+scripts
+
+# Local user files and reference docs (uploads is mounted as a volume at runtime)
+uploads
+univer docs
+
+# Database files
+current_database
+drizzle/migrations
+

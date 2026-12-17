@@ -1,0 +1,21 @@
+services:
+  wedsindia:
+    image: aash591/sheetconnect:v1.78
+    container_name: sheetconnect
+    ports:
+      - "3002:3000"  # Explicitly bind to all interfaces for remote access
+    env_file:
+      - .env.local  # Runtime env only; not used during docker build
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+    volumes:
+      - ./uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s

@@ -1,0 +1,542 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 140 15% 97%;
+    --foreground: 150 17% 13%;
+    --card: 0 0% 100%;
+    --card-foreground: var(--foreground);
+    --popover: 0 0% 100%;
+    --popover-foreground: var(--foreground);
+
+    --primary: 151 68% 25%;
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 151 68% 20%;
+    --primary-soft: 146 31% 93%;
+    --primary-line: 145 26% 81%;
+
+    --secondary: 142 13% 93%;
+    --secondary-foreground: var(--foreground);
+    --muted: var(--secondary);
+    --muted-foreground: 145 9% 36%;
+    --accent: var(--primary-soft);
+    --accent-foreground: var(--foreground);
+
+    --destructive: 0 68% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 145 13% 85%;
+    --input: 148 9% 52%;
+    --ring: var(--primary);
+
+    --success: #15803d;
+    --warning: #b45309;
+    --error: #b91c1c;
+    --info: #2563eb;
+    --radius: 0.5rem;
+
+    --chart-1: var(--primary);
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+
+    --admin-surface: hsl(var(--card));
+    --admin-surface-muted: hsl(var(--background));
+    --admin-border: hsl(var(--border));
+    --admin-border-strong: #c4cec8;
+    --admin-text: hsl(var(--foreground));
+    --admin-text-muted: hsl(var(--muted-foreground));
+    --admin-text-soft: #617169;
+    --admin-accent: hsl(var(--primary));
+    --admin-radius-panel: var(--radius);
+    --admin-shadow-panel: none;
+
+    --error-surface: #fef2f2;
+    --error-border: #f3bcbc;
+    --error-text: #991b1b;
+  }
+
+  .dark-mode {
+    color-scheme: dark;
+    --background: 150 16% 9%;
+    --foreground: 140 14% 92%;
+    --card: 150 13% 14%;
+    --popover: 150 13% 17%;
+    --primary: 148 47% 62%;
+    --primary-foreground: 151 43% 12%;
+    --primary-hover: 148 47% 70%;
+    --primary-soft: 150 20% 21%;
+    --primary-line: 150 19% 36%;
+    --secondary: 150 12% 19%;
+    --muted-foreground: 144 11% 69%;
+    --destructive: 0 64% 39%;
+    --border: 149 11% 28%;
+    --input: 147 9% 48%;
+
+    --chart-1: 148 47% 62%;
+    --chart-2: 173 55% 56%;
+    --chart-3: 197 49% 65%;
+    --admin-border-strong: #52665c;
+    --admin-text-soft: #a0b1a7;
+    --error-surface: #381f23;
+    --error-border: #a95560;
+    --error-text: #ffd0d4;
+    --success: #73d694;
+    --warning: #f5c277;
+    --error: #f59898;
+    --info: #8fb5ff;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Segoe UI", system-ui, sans-serif;
+  }
+
+  :where(a, button, input, textarea, select):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 1px;
+  }
+}
+
+@layer components {
+  .admin-page-bg {
+    @apply min-h-screen bg-background;
+  }
+
+  .premium-card {
+    @apply relative z-10 overflow-hidden rounded-lg border border-border bg-card;
+  }
+
+  .premium-input {
+    @apply h-11 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground transition-colors;
+  }
+
+  .premium-input:focus {
+    @apply border-primary;
+  }
+
+  .premium-button {
+    @apply flex h-11 items-center justify-center rounded-md bg-primary px-5 font-medium text-primary-foreground transition-colors disabled:cursor-not-allowed disabled:opacity-70;
+  }
+
+  .premium-button:hover:not(:disabled) {
+    @apply bg-primary-hover;
+  }
+
+  .premium-button-secondary {
+    @apply border border-border bg-card text-foreground hover:bg-accent;
+  }
+
+  .form-container {
+    --form-grid: hsl(var(--primary) / 0.08);
+
+    display: flex;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: clamp(1rem, 4vw, 3rem);
+    background-color: hsl(var(--background));
+    background-image:
+      linear-gradient(to right, var(--form-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--form-grid) 1px, transparent 1px);
+    background-size: 4.5rem 1.75rem;
+  }
+
+  .form-card {
+    width: min(100%, 26rem);
+    margin: auto;
+    padding: clamp(1.25rem, 6vw, 2rem);
+    border: 1px solid hsl(var(--border));
+    border-top: 4px solid hsl(var(--primary));
+    border-radius: var(--radius);
+    background: hsl(var(--card));
+    color: hsl(var(--foreground));
+  }
+
+  .form-logo {
+    display: block;
+    width: min(9rem, 100%);
+    margin-bottom: 1.5rem;
+  }
+
+  .form-logo img {
+    height: auto;
+  }
+
+  .form-title {
+    @apply mb-5 text-2xl font-semibold leading-tight;
+    overflow-wrap: anywhere;
+  }
+
+  .form-fields {
+    @apply grid gap-4;
+  }
+
+  .form-field {
+    @apply grid gap-1.5;
+  }
+
+  .form-label {
+    @apply text-sm font-semibold;
+  }
+
+  .form-input-container {
+    @apply relative;
+  }
+
+  .form-card .form-input {
+    @apply h-11 rounded-md border-input bg-card text-base text-foreground;
+  }
+
+  .form-card .form-input-password {
+    @apply pr-12;
+  }
+
+  .form-toggle-button {
+    @apply absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-primary disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .form-button,
+  .form-google-button {
+    @apply flex min-h-11 w-full items-center justify-center gap-2 rounded-md px-3 text-center text-sm font-semibold transition-colors;
+  }
+
+  .form-card .form-button {
+    @apply h-auto whitespace-normal bg-primary text-primary-foreground hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70;
+  }
+
+  .form-google-button {
+    @apply border border-input bg-card text-foreground hover:bg-primary-soft;
+  }
+
+  .form-card :is(a, button, input):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .form-card .form-toggle-button:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .form-separator {
+    @apply flex items-center gap-3 text-xs text-muted-foreground;
+  }
+
+  .form-separator::before,
+  .form-separator::after {
+    @apply h-px flex-1 bg-border;
+    content: "";
+  }
+
+  .form-error {
+    @apply rounded-md border px-3 py-2 text-sm;
+    border-color: var(--error-border);
+    background: var(--error-surface);
+    color: var(--error-text);
+  }
+
+  .form-footer {
+    @apply mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground;
+  }
+
+  .popup-overlay {
+    @apply fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4;
+  }
+
+  .popup-container {
+    @apply relative z-50 flex max-h-[90vh] w-full max-w-md flex-col overflow-y-auto rounded-lg border border-border bg-card shadow-lg;
+  }
+
+  .popup-header {
+    @apply flex flex-col gap-1 border-b border-border px-6 py-5;
+  }
+
+  .popup-title {
+    @apply text-xl font-semibold text-foreground;
+  }
+
+  .popup-description {
+    @apply text-slate-500 text-sm;
+  }
+
+  .popup-content {
+    @apply p-6 flex-1 overflow-y-auto;
+  }
+
+  .popup-fields {
+    @apply space-y-5;
+  }
+
+  .popup-field {
+    @apply space-y-2;
+  }
+
+  .popup-label {
+    @apply text-sm font-semibold text-slate-700 ml-1;
+  }
+
+  .popup-input-container {
+    @apply relative;
+  }
+
+  .popup-input {
+    @apply premium-input;
+  }
+
+  .popup-input:disabled {
+    @apply bg-slate-50 text-slate-500 cursor-not-allowed border-slate-200;
+  }
+
+  .popup-input-help {
+    @apply text-xs text-slate-500 mt-1 ml-1;
+  }
+
+  .popup-toggle-button {
+    @apply absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-primary transition-colors;
+  }
+
+  .popup-buttons {
+    @apply flex items-center justify-end gap-3 mt-8 pt-4 border-t border-slate-100;
+  }
+
+  .popup-button {
+    @apply h-10 rounded-md px-5 text-sm font-medium transition-colors;
+  }
+
+  .popup-button-primary {
+    @apply premium-button h-10 text-sm;
+  }
+
+  .popup-button-secondary {
+    @apply premium-button-secondary h-10 text-sm;
+  }
+
+  .popup-button-loading {
+    @apply flex items-center justify-center gap-2;
+  }
+
+  .popup-button-spinner {
+    animation: spin 1s linear infinite;
+    @apply h-4 w-4 border-2 border-white/30 border-t-white rounded-full;
+  }
+
+  .popup-error {
+    @apply bg-red-50 border border-red-100 text-status-red rounded-xl p-3 text-sm flex items-center gap-2 mb-4;
+  }
+
+  .popup-error-text {
+    @apply text-status-red font-medium;
+  }
+
+  /* Install App Button */
+  .install-app-button {
+    @apply relative flex h-10 cursor-pointer items-center gap-2 rounded-md border border-primary-line bg-primary-soft px-4 text-sm font-medium text-primary transition-colors;
+  }
+
+  .install-app-button:hover {
+    @apply border-primary bg-primary text-primary-foreground;
+  }
+
+  .install-app-icon {
+    @apply w-4 h-4;
+  }
+
+  .install-app-text {
+    @apply whitespace-nowrap;
+  }
+
+  .install-app-tooltip {
+    @apply absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-medium px-3 py-1.5 rounded-lg pointer-events-none;
+    bottom: calc(100% + 8px);
+    background: #1b2c24;
+    color: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    animation: tooltipFadeIn 0.2s ease-out forwards;
+  }
+
+  .install-app-tooltip::after {
+    content: '';
+    @apply absolute left-1/2 -translate-x-1/2;
+    top: 100%;
+    border: 5px solid transparent;
+    border-top-color: #1b2c24;
+  }
+}
+
+/* Dialog Animations */
+@keyframes dialogEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.popup-container {
+  animation: dialogEnter 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tooltipFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@keyframes skeletonSweep {
+  0% {
+    transform: translateX(-160%) skewX(-18deg);
+    opacity: 0;
+  }
+
+  18% {
+    opacity: 0.45;
+  }
+
+  48% {
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: translateX(340%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes skeletonPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.92;
+  }
+}
+
+.skeleton-surface {
+  background:
+    linear-gradient(180deg, hsl(var(--card)), hsl(var(--secondary)));
+  animation: skeletonPulse 2.2s ease-in-out infinite;
+}
+
+.skeleton-sweep {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.18) 16%,
+    rgba(255, 255, 255, 0.82) 50%,
+    rgba(255, 255, 255, 0.18) 84%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  filter: blur(0.5px);
+  opacity: 0.5;
+  animation: skeletonSweep 1.55s cubic-bezier(0.37, 0, 0.2, 1) infinite;
+}
+
+[data-dialog] .premium-input:not(textarea) {
+  min-height: 2.25rem;
+  height: 2.25rem;
+  border-radius: calc(var(--radius) - 2px);
+  padding-block: 0.375rem;
+}
+
+input[data-search-input]:focus-visible {
+  outline: 1px solid hsl(var(--ring));
+  outline-offset: -1px;
+  box-shadow: none;
+}
+
+[data-action-form] .premium-input:focus-visible {
+  outline: 1px solid hsl(var(--ring));
+  outline-offset: -1px;
+  box-shadow: none;
+}
+
+@media (max-width: 639px) {
+  [data-action-form] .premium-input {
+    font-size: 1rem;
+  }
+}
+
+[data-dialog] :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select, [role="combobox"]):focus-visible {
+  outline: 1px solid hsl(var(--ring));
+  outline-offset: -1px;
+  box-shadow: none;
+}
+
+[data-dialog] :is(button, a[href]):focus-visible {
+  outline: 1px solid hsl(var(--ring));
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+@media (max-width: 639px) {
+  [data-dialog] :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select) {
+    font-size: 1rem;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-200 rounded-full hover:bg-slate-300;
+}
+
+/* Let browsers handle touch momentum and settle each action group cleanly. */
+@media (hover: none) and (pointer: coarse) {
+  .kanban-touch-snap {
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .kanban-touch-snap [data-kanban-column] {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-card *,
+  .popup-container,
+  .popup-button-spinner,
+  .install-app-tooltip,
+  .skeleton-surface,
+  .skeleton-sweep {
+    animation: none;
+    transition: none;
+  }
+}

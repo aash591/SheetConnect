@@ -1,0 +1,3314 @@
+{
+  "id": "650fa5e2-fb76-47c4-8887-7b27043dd5a9",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "sheetconnect_demo.admin_sessions": {
+      "name": "admin_sessions",
+      "schema": "sheetconnect_demo",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "admin_user_id": {
+          "name": "admin_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "session_token": {
+          "name": "session_token",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ip_address": {
+          "name": "ip_address",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_agent": {
+          "name": "user_agent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_admin_sessions_admin_user_id": {
+          "name": "idx_admin_sessions_admin_user_id",
+          "columns": [
+            {
+              "expression": "admin_user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_admin_sessions_session_token": {
+          "name": "idx_admin_sessions_session_token",
+          "columns": [
+            {
+              "expression": "session_token",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_admin_sessions_expires_at": {
+          "name": "idx_admin_sessions_expires_at",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "admin_sessions_admin_user_id_admin_users_id_fk": {
+          "name": "admin_sessions_admin_user_id_admin_users_id_fk",
+          "tableFrom": "admin_sessions",
+          "tableTo": "admin_users",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "admin_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "admin_sessions_session_token_unique": {
+          "name": "admin_sessions_session_token_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "session_token"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "sheetconnect_demo.admin_users": {
+      "name": "admin_users",
+      "schema": "sheetconnect_demo",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "username": {
+          "name": "username",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "phone": {
+          "name": "phone",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "avatar_url": {
+          "name": "avatar_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "role": {
+          "name": "role",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'member'"
+        },
+        "is_active": {
+          "name": "is_active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "last_login": {
+          "name": "last_login",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "idx_admin_users_username": {
+          "name": "idx_admin_users_username",
+          "columns": [
+            {
+              "expression": "username",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_admin_users_email": {
+          "name": "idx_admin_users_email",
+          "columns": [
+            {
+              "expression": "email",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "admin_users_username_unique": {
+          "name": "admin_users_username_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "username"
+          ]
+        },
+        "admin_users_email_unique": {
+          "name": "admin_users_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "sheetconnect_demo.projects": {
+      "name": "projects",
+      "schema": "sheetconnect_demo",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'active'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_projects_name": {
+          "name": "idx_projects_name",
+          "columns": [
+            {
+              "expression": "name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_projects_owner": {
+          "name": "idx_projects_owner",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "projects_owner_id_admin_users_id_fk": {
+          "name": "projects_owner_id_admin_users_id_fk",
+          "tableFrom": "projects",
+          "tableTo": "admin_users",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "owner_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "sheetconnect_demo.team_members": {
+      "name": "team_members",
+      "schema": "sheetconnect_demo",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "team_id": {
+          "name": "team_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'member'"
+        },
+        "joined_at": {
+          "name": "joined_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_team_members_team_user": {
+          "name": "idx_team_members_team_user",
+          "columns": [
+            {
+              "expression": "team_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "team_members_team_id_teams_id_fk": {
+          "name": "team_members_team_id_teams_id_fk",
+          "tableFrom": "team_members",
+          "tableTo": "teams",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "team_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "team_members_user_id_admin_users_id_fk": {
+          "name": "team_members_user_id_admin_users_id_fk",
+          "tableFrom": "team_members",
+          "tableTo": "admin_users",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "unique_team_members_team_user": {
+          "name": "unique_team_members_team_user",
+          "nullsNotDistinct": false,
+          "columns": [
+            "team_id",
+            "user_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "sheetconnect_demo.teams": {
+      "name": "teams",
+      "schema": "sheetconnect_demo",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "permissions": {
+          "name": "permissions",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{\"projects\":{\"read\":true,\"create\":false,\"update\":false,\"delete\":false},\"sheets\":{\"read\":true,\"create\":false,\"edit\":false,\"delete\":false},\"charts\":{\"read\":true,\"create\":false,\"edit\":false,\"delete\":false},\"actions\":{\"read\":true,\"create\":false,\"edit\":false,\"delete\":false},\"teams\":{\"read\":true,\"create\":false,\"edit\":false,\"delete\":false,\"manageMembers\":false}}'::jsonb"
+        },
+        "is_default": {
+          "name": "is_default",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_teams_project": {
+          "name": "idx_teams_project",
+          "columns": [
+            {
+              "expression": "project_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "teams_project_id_projects_id_fk": {
+          "name": "teams_project_id_projects_id_fk",
+          "tableFrom": "teams",
+          "tableTo": "projects",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "project_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "unique_project_team_name": {
+          "name": "unique_project_team_name",
+          "nullsNotDistinct": false,
+          "columns": [
+            "project_id",
+            "name"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "sheetconnect_demo.sheet_fonts": {
+      "name": "sheet_fonts",
+      "schema": "sheetconnect_demo",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "hash": {
+          "name": "hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bl": {
+          "name": "bl",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "it": {
+          "name": "it",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ul": {
+          "name": "ul",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ul_show": {
+          "name": "ul_show",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ul_follow_font_color": {
+          "name": "ul_follow_font_color",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ul_color_rgb": {
+          "name": "ul_color_rgb",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ul_color_theme": {
+          "name": "ul_color_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ul_line_type": {
+          "name": "ul_line_type",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bbl_show": {
+          "name": "bbl_show",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bbl_follow_font_color": {
+          "name": "bbl_follow_font_color",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bbl_color_rgb": {
+          "name": "bbl_color_rgb",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bbl_color_theme": {
+          "name": "bbl_color_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bbl_line_type": {
+          "name": "bbl_line_type",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "st": {
+          "name": "st",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "st_follow_font_color": {
+          "name": "st_follow_font_color",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "st_color_rgb": {
+          "name": "st_color_rgb",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "st_color_theme": {
+          "name": "st_color_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "st_line_type": {
+          "name": "st_line_type",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ol": {
+          "name": "ol",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ol_follow_font_color": {
+          "name": "ol_follow_font_color",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ol_color_rgb": {
+          "name": "ol_color_rgb",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ol_color_theme": {
+          "name": "ol_color_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ol_line_type": {
+          "name": "ol_line_type",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ff": {
+          "name": "ff",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fs": {
+          "name": "fs",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cl_rgb": {
+          "name": "cl_rgb",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cl_theme": {
+          "name": "cl_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "script": {
+          "name": "script",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "idx_sheet_fonts_hash": {
+          "name": "idx_sheet_fonts_hash",
+          "columns": [
+            {
+              "expression": "hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "sheetconnect_demo.sheet_fills": {
+      "name": "sheet_fills",
+      "schema": "sheetconnect_demo",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "hash": {
+          "name": "hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pattern_type": {
+          "name": "pattern_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fg_rgb": {
+          "name": "fg_rgb",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fg_theme": {
+          "name": "fg_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bg_rgb": {
+          "name": "bg_rgb",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bg_theme": {
+          "name": "bg_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "idx_sheet_fills_hash": {
+          "name": "idx_sheet_fills_hash",
+          "columns": [
+            {
+              "expression": "hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "sheetconnect_demo.sheet_borders": {
+      "name": "sheet_borders",
+      "schema": "sheetconnect_demo",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "hash": {
+          "name": "hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "t_style": {
+          "name": "t_style",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "t_color": {
+          "name": "t_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "t_color_theme": {
+          "name": "t_color_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "b_style": {
+          "name": "b_style",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "b_color": {
+          "name": "b_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "b_color_theme": {
+          "name": "b_color_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "l_style": {
+          "name": "l_style",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "l_color": {
+          "name": "l_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "l_color_theme": {
+          "name": "l_color_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "r_style": {
+          "name": "r_style",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "r_color": {
+          "name": "r_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "r_color_theme": {
+          "name": "r_color_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "inner_h_style": {
+          "name": "inner_h_style",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "inner_h_color": {
+          "name": "inner_h_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "inner_h_color_theme": {
+          "name": "inner_h_color_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "inner_v_style": {
+          "name": "inner_v_style",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "inner_v_color": {
+          "name": "inner_v_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "inner_v_color_theme": {
+          "name": "inner_v_color_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "diag_up": {
+          "name": "diag_up",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "diag_down": {
+          "name": "diag_down",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "diag_style": {
+          "name": "diag_style",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "diag_color": {
+          "name": "diag_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "diag_color_theme": {
+          "name": "diag_color_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tl_br_style": {
+          "name": "tl_br_style",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tl_br_color": {
+          "name": "tl_br_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tl_br_color_theme": {
+          "name": "tl_br_color_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tl_bc_style": {
+          "name": "tl_bc_style",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tl_bc_color": {
+          "name": "tl_bc_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tl_bc_color_theme": {
+          "name": "tl_bc_color_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tl_mr_style": {
+          "name": "tl_mr_style",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tl_mr_color": {
+          "name": "tl_mr_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tl_mr_color_theme": {
+          "name": "tl_mr_color_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bl_tr_style": {
+          "name": "bl_tr_style",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bl_tr_color": {
+          "name": "bl_tr_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bl_tr_color_theme": {
+          "name": "bl_tr_color_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ml_tr_style": {
+          "name": "ml_tr_style",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ml_tr_color": {
+          "name": "ml_tr_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ml_tr_color_theme": {
+          "name": "ml_tr_color_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bc_tr_style": {
+          "name": "bc_tr_style",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bc_tr_color": {
+          "name": "bc_tr_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bc_tr_color_theme": {
+          "name": "bc_tr_color_theme",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "idx_sheet_borders_hash": {
+          "name": "idx_sheet_borders_hash",
+          "columns": [
+            {
+              "expression": "hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "sheetconnect_demo.sheet_alignments": {
+      "name": "sheet_alignments",
+      "schema": "sheetconnect_demo",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "hash": {
+          "name": "hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "horizontal": {
+          "name": "horizontal",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vertical": {
+          "name": "vertical",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "wrap_text": {
+          "name": "wrap_text",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shrink_to_fit": {
+          "name": "shrink_to_fit",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "indent": {
+          "name": "indent",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "text_rotation": {
+          "name": "text_rotation",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "text_rotation_vertical": {
+          "name": "text_rotation_vertical",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "text_direction": {
+          "name": "text_direction",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pad_top": {
+          "name": "pad_top",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pad_right": {
+          "name": "pad_right",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pad_bottom": {
+          "name": "pad_bottom",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pad_left": {
+          "name": "pad_left",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "idx_sheet_alignments_hash": {
+          "name": "idx_sheet_alignments_hash",
+          "columns": [
+            {
+              "expression": "hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "sheetconnect_demo.sheet_styles": {
+      "name": "sheet_styles",
+      "schema": "sheetconnect_demo",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "font_id": {
+          "name": "font_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fill_id": {
+          "name": "fill_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "border_id": {
+          "name": "border_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "alignment_id": {
+          "name": "alignment_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "num_fmt_pattern": {
+          "name": "num_fmt_pattern",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hash": {
+          "name": "hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "idx_sheet_styles_hash": {
+          "name": "idx_sheet_styles_hash",
+          "columns": [
+            {
+              "expression": "hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sheet_styles_font_id_sheet_fonts_id_fk": {
+          "name": "sheet_styles_font_id_sheet_fonts_id_fk",
+          "tableFrom": "sheet_styles",
+          "tableTo": "sheet_fonts",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "font_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "sheet_styles_fill_id_sheet_fills_id_fk": {
+          "name": "sheet_styles_fill_id_sheet_fills_id_fk",
+          "tableFrom": "sheet_styles",
+          "tableTo": "sheet_fills",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "fill_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "sheet_styles_border_id_sheet_borders_id_fk": {
+          "name": "sheet_styles_border_id_sheet_borders_id_fk",
+          "tableFrom": "sheet_styles",
+          "tableTo": "sheet_borders",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "border_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "sheet_styles_alignment_id_sheet_alignments_id_fk": {
+          "name": "sheet_styles_alignment_id_sheet_alignments_id_fk",
+          "tableFrom": "sheet_styles",
+          "tableTo": "sheet_alignments",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "alignment_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "sheetconnect_demo.sheet_shared_formulas": {
+      "name": "sheet_shared_formulas",
+      "schema": "sheetconnect_demo",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "table_id": {
+          "name": "table_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "si": {
+          "name": "si",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "anchor_row_id": {
+          "name": "anchor_row_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "anchor_column_id": {
+          "name": "anchor_column_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "formula": {
+          "name": "formula",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ref_jsonb": {
+          "name": "ref_jsonb",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "xf_jsonb": {
+          "name": "xf_jsonb",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_sheet_shared_formulas_table_si": {
+          "name": "idx_sheet_shared_formulas_table_si",
+          "columns": [
+            {
+              "expression": "table_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "si",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_sheet_shared_formulas_table_anchor": {
+          "name": "idx_sheet_shared_formulas_table_anchor",
+          "columns": [
+            {
+              "expression": "table_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "anchor_row_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "anchor_column_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sheet_shared_formulas_table_id_tables_id_fk": {
+          "name": "sheet_shared_formulas_table_id_tables_id_fk",
+          "tableFrom": "sheet_shared_formulas",
+          "tableTo": "tables",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "table_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "sheet_shared_formulas_anchor_row_id_table_rows_id_fk": {
+          "name": "sheet_shared_formulas_anchor_row_id_table_rows_id_fk",
+          "tableFrom": "sheet_shared_formulas",
+          "tableTo": "table_rows",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "anchor_row_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "sheet_shared_formulas_anchor_column_id_table_columns_id_fk": {
+          "name": "sheet_shared_formulas_anchor_column_id_table_columns_id_fk",
+          "tableFrom": "sheet_shared_formulas",
+          "tableTo": "table_columns",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "anchor_column_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "sheetconnect_demo.tables": {
+      "name": "tables",
+      "schema": "sheetconnect_demo",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "table_name": {
+          "name": "table_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "display_name": {
+          "name": "display_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tab_color": {
+          "name": "tab_color",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "layout": {
+          "name": "layout",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "default_style_id": {
+          "name": "default_style_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "schema_name": {
+          "name": "schema_name",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'app'"
+        },
+        "data_version": {
+          "name": "data_version",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_tables_table_name": {
+          "name": "idx_tables_table_name",
+          "columns": [
+            {
+              "expression": "table_name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "tables_project_id_projects_id_fk": {
+          "name": "tables_project_id_projects_id_fk",
+          "tableFrom": "tables",
+          "tableTo": "projects",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "project_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "tables_default_style_id_sheet_styles_id_fk": {
+          "name": "tables_default_style_id_sheet_styles_id_fk",
+          "tableFrom": "tables",
+          "tableTo": "sheet_styles",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "default_style_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "tables_table_name_unique": {
+          "name": "tables_table_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "table_name"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "sheetconnect_demo.table_columns": {
+      "name": "table_columns",
+      "schema": "sheetconnect_demo",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "table_id": {
+          "name": "table_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "column_name": {
+          "name": "column_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "display_name": {
+          "name": "display_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "question_id": {
+          "name": "question_id",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "data_type": {
+          "name": "data_type",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "relation_table_id": {
+          "name": "relation_table_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "relation_column_name": {
+          "name": "relation_column_name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_nullable": {
+          "name": "is_nullable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "default_value": {
+          "name": "default_value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_indexed": {
+          "name": "is_indexed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "is_unique": {
+          "name": "is_unique",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "order": {
+          "name": "order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
+        },
+        "data": {
+          "name": "data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "default_style_id": {
+          "name": "default_style_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_table_columns_table_column": {
+          "name": "idx_table_columns_table_column",
+          "columns": [
+            {
+              "expression": "table_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "column_name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "table_columns_table_id_tables_id_fk": {
+          "name": "table_columns_table_id_tables_id_fk",
+          "tableFrom": "table_columns",
+          "tableTo": "tables",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "table_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "table_columns_default_style_id_sheet_styles_id_fk": {
+          "name": "table_columns_default_style_id_sheet_styles_id_fk",
+          "tableFrom": "table_columns",
+          "tableTo": "sheet_styles",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "default_style_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "sheetconnect_demo.table_rows": {
+      "name": "table_rows",
+      "schema": "sheetconnect_demo",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "table_id": {
+          "name": "table_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sort_key": {
+          "name": "sort_key",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "submitted_workflow_ids": {
+          "name": "submitted_workflow_ids",
+          "type": "uuid[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'"
+        },
+        "submitted_at_latest": {
+          "name": "submitted_at_latest",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "submitted_by_latest": {
+          "name": "submitted_by_latest",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "has_meaningful_data": {
+          "name": "has_meaningful_data",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "search_document": {
+          "name": "search_document",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "default_style_id": {
+          "name": "default_style_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "assigned_to": {
+          "name": "assigned_to",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_table_rows_table_id": {
+          "name": "idx_table_rows_table_id",
+          "columns": [
+            {
+              "expression": "table_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_table_rows_table_id_sort_key_id": {
+          "name": "idx_table_rows_table_id_sort_key_id",
+          "columns": [
+            {
+              "expression": "table_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "sort_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_table_rows_table_id_created_at_id": {
+          "name": "idx_table_rows_table_id_created_at_id",
+          "columns": [
+            {
+              "expression": "table_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_table_rows_table_id_submitted_at_latest_id": {
+          "name": "idx_table_rows_table_id_submitted_at_latest_id",
+          "columns": [
+            {
+              "expression": "table_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "submitted_at_latest",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_table_rows_submitted_workflow_ids": {
+          "name": "idx_table_rows_submitted_workflow_ids",
+          "columns": [
+            {
+              "expression": "submitted_workflow_ids",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        },
+        "idx_table_rows_table_id_has_meaningful_data": {
+          "name": "idx_table_rows_table_id_has_meaningful_data",
+          "columns": [
+            {
+              "expression": "table_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "has_meaningful_data",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_table_rows_assigned_to": {
+          "name": "idx_table_rows_assigned_to",
+          "columns": [
+            {
+              "expression": "assigned_to",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "table_rows_table_id_tables_id_fk": {
+          "name": "table_rows_table_id_tables_id_fk",
+          "tableFrom": "table_rows",
+          "tableTo": "tables",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "table_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "table_rows_default_style_id_sheet_styles_id_fk": {
+          "name": "table_rows_default_style_id_sheet_styles_id_fk",
+          "tableFrom": "table_rows",
+          "tableTo": "sheet_styles",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "default_style_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "sheetconnect_demo.sheet_cells": {
+      "name": "sheet_cells",
+      "schema": "sheetconnect_demo",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "table_id": {
+          "name": "table_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "column_id": {
+          "name": "column_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value_type": {
+          "name": "value_type",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "rich_text_jsonb": {
+          "name": "rich_text_jsonb",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "text_value": {
+          "name": "text_value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "number_value": {
+          "name": "number_value",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "date_value": {
+          "name": "date_value",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bool_value": {
+          "name": "bool_value",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "format_pattern": {
+          "name": "format_pattern",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "formula": {
+          "name": "formula",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "formula_si": {
+          "name": "formula_si",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "formula_ref_jsonb": {
+          "name": "formula_ref_jsonb",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "formula_xf_jsonb": {
+          "name": "formula_xf_jsonb",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shared_formula_id": {
+          "name": "shared_formula_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "style_id": {
+          "name": "style_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_sheet_cells_table_column_row": {
+          "name": "idx_sheet_cells_table_column_row",
+          "columns": [
+            {
+              "expression": "table_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "column_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "row_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_sheet_cells_shared_formula": {
+          "name": "idx_sheet_cells_shared_formula",
+          "columns": [
+            {
+              "expression": "shared_formula_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_sheet_cells_style": {
+          "name": "idx_sheet_cells_style",
+          "columns": [
+            {
+              "expression": "style_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_sheet_cells_column_text": {
+          "name": "idx_sheet_cells_column_text",
+          "columns": [
+            {
+              "expression": "column_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "text_value",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_sheet_cells_column_number": {
+          "name": "idx_sheet_cells_column_number",
+          "columns": [
+            {
+              "expression": "column_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "number_value",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_sheet_cells_column_date": {
+          "name": "idx_sheet_cells_column_date",
+          "columns": [
+            {
+              "expression": "column_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "date_value",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_sheet_cells_column_bool": {
+          "name": "idx_sheet_cells_column_bool",
+          "columns": [
+            {
+              "expression": "column_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "bool_value",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sheet_cells_table_id_tables_id_fk": {
+          "name": "sheet_cells_table_id_tables_id_fk",
+          "tableFrom": "sheet_cells",
+          "tableTo": "tables",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "table_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "sheet_cells_row_id_table_rows_id_fk": {
+          "name": "sheet_cells_row_id_table_rows_id_fk",
+          "tableFrom": "sheet_cells",
+          "tableTo": "table_rows",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "row_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "sheet_cells_column_id_table_columns_id_fk": {
+          "name": "sheet_cells_column_id_table_columns_id_fk",
+          "tableFrom": "sheet_cells",
+          "tableTo": "table_columns",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "column_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "sheet_cells_shared_formula_id_sheet_shared_formulas_id_fk": {
+          "name": "sheet_cells_shared_formula_id_sheet_shared_formulas_id_fk",
+          "tableFrom": "sheet_cells",
+          "tableTo": "sheet_shared_formulas",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "shared_formula_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "sheet_cells_style_id_sheet_styles_id_fk": {
+          "name": "sheet_cells_style_id_sheet_styles_id_fk",
+          "tableFrom": "sheet_cells",
+          "tableTo": "sheet_styles",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "style_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "unique_sheet_cells_row_column": {
+          "name": "unique_sheet_cells_row_column",
+          "nullsNotDistinct": false,
+          "columns": [
+            "row_id",
+            "column_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "sheetconnect_demo.sheet_permission_state": {
+      "name": "sheet_permission_state",
+      "schema": "sheetconnect_demo",
+      "columns": {
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "resources": {
+          "name": "resources",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "objects": {
+          "name": "objects",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "sheet_permission_state_project_id_projects_id_fk": {
+          "name": "sheet_permission_state_project_id_projects_id_fk",
+          "tableFrom": "sheet_permission_state",
+          "tableTo": "projects",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "project_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "sheetconnect_demo.workflows": {
+      "name": "workflows",
+      "schema": "sheetconnect_demo",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "table_id": {
+          "name": "table_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "assigned_team_id": {
+          "name": "assigned_team_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stage_number": {
+          "name": "stage_number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 1
+        },
+        "can_create": {
+          "name": "can_create",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "can_read": {
+          "name": "can_read",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "can_update": {
+          "name": "can_update",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "can_delete": {
+          "name": "can_delete",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "form_config": {
+          "name": "form_config",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_active": {
+          "name": "is_active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "workflows_project_id_projects_id_fk": {
+          "name": "workflows_project_id_projects_id_fk",
+          "tableFrom": "workflows",
+          "tableTo": "projects",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "project_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "workflows_table_id_tables_id_fk": {
+          "name": "workflows_table_id_tables_id_fk",
+          "tableFrom": "workflows",
+          "tableTo": "tables",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "table_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "workflows_assigned_team_id_teams_id_fk": {
+          "name": "workflows_assigned_team_id_teams_id_fk",
+          "tableFrom": "workflows",
+          "tableTo": "teams",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "assigned_team_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "sheetconnect_demo.tasks": {
+      "name": "tasks",
+      "schema": "sheetconnect_demo",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "workflow_id": {
+          "name": "workflow_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "table_id": {
+          "name": "table_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "assigned_to": {
+          "name": "assigned_to",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "assigned_team_id": {
+          "name": "assigned_team_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'pending'"
+        },
+        "priority": {
+          "name": "priority",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'normal'"
+        },
+        "due_date": {
+          "name": "due_date",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "completed_at": {
+          "name": "completed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "snoozed_until": {
+          "name": "snoozed_until",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "display_data": {
+          "name": "display_data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "task_notes": {
+          "name": "task_notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "completion_data": {
+          "name": "completion_data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stage_number": {
+          "name": "stage_number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_tasks_assigned_to": {
+          "name": "idx_tasks_assigned_to",
+          "columns": [
+            {
+              "expression": "assigned_to",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_tasks_assigned_to_status_created_at_id": {
+          "name": "idx_tasks_assigned_to_status_created_at_id",
+          "columns": [
+            {
+              "expression": "assigned_to",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_tasks_assigned_to_project_status_created_at_id": {
+          "name": "idx_tasks_assigned_to_project_status_created_at_id",
+          "columns": [
+            {
+              "expression": "assigned_to",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "project_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_tasks_row_id": {
+          "name": "idx_tasks_row_id",
+          "columns": [
+            {
+              "expression": "row_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_tasks_status": {
+          "name": "idx_tasks_status",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_tasks_due_date": {
+          "name": "idx_tasks_due_date",
+          "columns": [
+            {
+              "expression": "due_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_tasks_project_id": {
+          "name": "idx_tasks_project_id",
+          "columns": [
+            {
+              "expression": "project_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_tasks_workflow_id": {
+          "name": "idx_tasks_workflow_id",
+          "columns": [
+            {
+              "expression": "workflow_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "tasks_row_id_table_rows_id_fk": {
+          "name": "tasks_row_id_table_rows_id_fk",
+          "tableFrom": "tasks",
+          "tableTo": "table_rows",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "row_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "tasks_workflow_id_workflows_id_fk": {
+          "name": "tasks_workflow_id_workflows_id_fk",
+          "tableFrom": "tasks",
+          "tableTo": "workflows",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "workflow_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "tasks_project_id_projects_id_fk": {
+          "name": "tasks_project_id_projects_id_fk",
+          "tableFrom": "tasks",
+          "tableTo": "projects",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "project_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "tasks_table_id_tables_id_fk": {
+          "name": "tasks_table_id_tables_id_fk",
+          "tableFrom": "tasks",
+          "tableTo": "tables",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "table_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "tasks_assigned_to_admin_users_id_fk": {
+          "name": "tasks_assigned_to_admin_users_id_fk",
+          "tableFrom": "tasks",
+          "tableTo": "admin_users",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "assigned_to"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "tasks_assigned_team_id_teams_id_fk": {
+          "name": "tasks_assigned_team_id_teams_id_fk",
+          "tableFrom": "tasks",
+          "tableTo": "teams",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "assigned_team_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "tasks_created_by_admin_users_id_fk": {
+          "name": "tasks_created_by_admin_users_id_fk",
+          "tableFrom": "tasks",
+          "tableTo": "admin_users",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "unique_row_user_workflow": {
+          "name": "unique_row_user_workflow",
+          "nullsNotDistinct": false,
+          "columns": [
+            "row_id",
+            "assigned_to",
+            "workflow_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "sheetconnect_demo.charts": {
+      "name": "charts",
+      "schema": "sheetconnect_demo",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "table_id": {
+          "name": "table_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "chart_type": {
+          "name": "chart_type",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "config": {
+          "name": "config",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
+        },
+        "is_active": {
+          "name": "is_active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_charts_project_id": {
+          "name": "idx_charts_project_id",
+          "columns": [
+            {
+              "expression": "project_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_charts_table_id": {
+          "name": "idx_charts_table_id",
+          "columns": [
+            {
+              "expression": "table_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_charts_is_active": {
+          "name": "idx_charts_is_active",
+          "columns": [
+            {
+              "expression": "is_active",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "charts_project_id_projects_id_fk": {
+          "name": "charts_project_id_projects_id_fk",
+          "tableFrom": "charts",
+          "tableTo": "projects",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "project_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "charts_table_id_tables_id_fk": {
+          "name": "charts_table_id_tables_id_fk",
+          "tableFrom": "charts",
+          "tableTo": "tables",
+          "schemaTo": "sheetconnect_demo",
+          "columnsFrom": [
+            "table_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
