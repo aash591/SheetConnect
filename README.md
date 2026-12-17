@@ -16,6 +16,7 @@ SheetConnect brings sheets, forms, assigned tasks, and charts into one workspace
 - **Charts:** turn your data into bar, line, donut, number, and pivot views.
 - **Teams:** control project access and give each person the forms, tasks, and charts they need.
 - **Public forms:** collect responses through a shareable link, without requiring a login.
+- **Excel export:** download spreadsheets and task reports as Excel files for sharing and reporting.
 
 ### Spreadsheet workspace
 
