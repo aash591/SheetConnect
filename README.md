@@ -1,7 +1,4 @@
-﻿<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="public/logo/dark.png">
-  <img src="public/logo/light.png" alt="SheetConnect" width="325">
-</picture>
+![SheetConnect — From sheets to workflows](docs/assets/banner.png)
 
 # Turn spreadsheet data into work that moves.
 
@@ -27,6 +24,21 @@ Edit your data in the Univer sheet interface, with familiar cells, formulas, and
 ### Assigned work
 
 ![Assigned tasks grouped by workflow, alongside the new-order form](docs/screenshots/dashboard-tasks.png)
+
+## Why SheetConnect?
+
+SheetConnect grew out of trying Airtable and NocoDB and running into limits for this workflow. The goal: a self-hosted spreadsheet workspace where forms, assigned tasks, and charts work together around your data.
+
+| | SheetConnect | Airtable | NocoDB |
+| --- | --- | --- | --- |
+| Main workspace | Univer spreadsheet + assigned-task inbox | Relational bases + Interface Designer | Database views + interfaces |
+| Hosting | Your Node.js server and PostgreSQL | Managed cloud | Cloud or self-hosted |
+| Entry-tier records | Capacity depends on your deployment | Free: 1,000 records per base | Cloud Free: 1,000 records; Community: unlimited records and seats |
+| Workflows | Row/field triggers create assigned form tasks | Free: 100 automation runs per workspace/month | Cloud Free: 100 automation runs; Community: 2 workflows per base |
+
+Both alternatives offer forms, automation, and interfaces; their availability and limits depend on the plan. NocoDB Community also allows two interfaces per workspace. SheetConnect's scope is narrower, with hosting and maintenance handled by you.
+
+Checked December 17, 2026 against [Airtable's plan overview](https://support.airtable.com/articles/2277136852-airtable-plans-overview) and [NocoDB's Cloud and self-hosted plans](https://nocodb.com/pricing). Limits can change.
 
 ## Built with
 
