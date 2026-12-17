@@ -3,7 +3,7 @@ services:
     image: aash591/sheetconnect:v1.78
     container_name: sheetconnect
     ports:
-      - "3002:3000"  # Explicitly bind to all interfaces for remote access
+      - "3000:3000"
     env_file:
       - .env.local  # Runtime env only; not used during docker build
     restart: unless-stopped

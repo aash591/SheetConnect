@@ -44,7 +44,7 @@ Choose `super_admin` for the first user. Open [localhost:3000](http://localhost:
 
 ![Sign in to SheetConnect using email and password or Google](../screenshots/login.png)
 
-For a production Node.js run, use `npm run build` followed by `npm start`. The [Dockerfile](../../Dockerfile) builds a standalone server; [Docker Compose](../../docker-compose.yml) uses a prebuilt image, `.env.local`, port 3002, and a persistent uploads directory. Provide PostgreSQL separately.
+For a production Node.js run, use `npm run build` followed by `npm start`. The [Dockerfile](../../Dockerfile) builds a standalone server; [Docker Compose](../../docker-compose.yml) uses a prebuilt image, `.env.local`, port 3000, and a persistent uploads directory. Provide PostgreSQL separately.
 
 ## Create a project and sheet
 
