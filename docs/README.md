@@ -4,9 +4,10 @@ SheetConnect connects spreadsheet data, forms, tasks, and charts in a project wo
 
 | Guide | Start here when you want to… |
 | --- | --- |
-| [Features](features/README.md) | Understand sheets, teams, actions, charts, and public forms |
-| [How-to guide](how-to/README.md) | Set up the app and build your first workflow |
-| [Architecture](architecture/README.md) | Understand the code, database, and request flow |
+| [Setup guide](setup/README.md) | Docker Compose, environment, development, builds, and your domain |
+| [How-to guide](how-to/README.md) | Create a project, build forms that create columns, and assign work |
+| [Features](features/README.md) | Column types, conditions, teams, charts, public forms, and exports |
+| [Architecture](architecture/README.md) | Stack, data flow, caching, batching, and performance optimizations |
 
 ## Product tour
 

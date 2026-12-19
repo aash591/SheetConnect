@@ -1,224 +1,153 @@
 # How-to guide
 
-[All docs](../README.md) · [Features](../features/README.md) · [Architecture](../architecture/README.md)
+[All docs](../README.md) · [Setup](../setup/README.md) · [Features](../features/README.md) · [Architecture](../architecture/README.md)
 
-## Run SheetConnect locally
-
-Use Node.js 20.9 or later, npm, and PostgreSQL. Run commands from the project root.
-
-```sh
-npm ci
-```
-
-Create `.env.local` using your own database details:
-
-```dotenv
-DB_HOST=localhost
-DB_PORT=5432
-DB_USER=postgres
-DB_PASSWORD=your-database-password
-DB_NAME=sheetconnect
-DB_SSL=false
-
-PROJECT_ENVIRONMENT=DEVELOPMENT
-DB_SCHEMA_NAME_DEV=public
-DB_SCHEMA_NAME_PROD=public
-
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-JWT_SECRET=replace-with-generated-secret
-JWT_EXPIRES_IN=1d
-STORAGE_PROVIDER=local
-```
-
-Run `npm run generate-jwt-secret` and put the generated value in `JWT_SECRET`. It must be at least 64 characters long. [env.example](../../env.example) lists additional options; replace its connection details and credentials with your own.
-
-Apply migrations, create the first user, and start the app:
-
-```sh
-npx tsx scripts/run-migrations.ts
-npm run create-admin
-npm run dev
-```
-
-Choose `super_admin` for the first user. Open [localhost:3000](http://localhost:3000) and sign in.
-
-![Sign in to SheetConnect using email and password or Google](../screenshots/login.png)
-
-For a production Node.js run, use `npm run build` followed by `npm start`. The [Dockerfile](../../Dockerfile) builds a standalone server; [Docker Compose](../../docker-compose.yml) uses a prebuilt image, `.env.local`, port 3000, and a persistent uploads directory. Provide PostgreSQL separately.
+Start with the [setup guide](../setup/README.md) if the app is not running yet. This guide builds a simple order workflow: **Capture New Order → Review Pending Orders → Confirm Fulfilment**.
 
 ## Create a project and sheet
 
-1. Open **Workflows** and create a project with a clear name and description.
-2. Open the project and its **Data Sheet** area.
-3. Add a sheet and define its columns. Choose the data types and configure validation or choices where needed.
-4. Enter, paste, or import data. Use the spreadsheet toolbar for formatting and formulas.
+1. Sign in, open **Workflows**, and create a project such as Northstar Sales.
+2. Open the project and create an empty sheet named Sales Orders in **Data Sheet**.
+3. Leave its columns for the form builder to create in the next step.
 
-For an order workflow, start with Order, Customer, Region, Product, Revenue, Units, and Status. Add a date column if tasks need due dates or charts need date grouping.
-
-![Example Sales Orders sheet with customer, region, revenue, and status columns](../screenshots/sales-sheet.png)
-
-## Choose and configure column types
-
-The [column type reference](../features/README.md#column-data-types) lists all 11 types and their settings. To configure a column through the form builder:
-
-1. Open your project → **Actions**, then create a form action or select one and choose **Edit Action**.
-2. On **Fields**, select the source sheet. Use **Add field** to add a field, or expand an existing field such as Revenue.
-3. Open **Field type** beside the column name. Pick a type; scroll the menu for the remaining options.
-4. Expand **More settings** to configure that type. Some types show their settings directly.
-5. Set the form's label, required setting, and visibility rule as needed, then save your changes.
-
-![Open Field type menu in the Capture New Order form builder](../screenshots/column-types.png)
-
-For Revenue, choose **Number**. Set a minimum of `0` if negative amounts should be rejected by the form, leave the maximum empty if there is no upper bound, and enable comma separators for readability.
-
-![Number type's More settings panel with range and formatting options](../screenshots/column-number-settings.png)
-
-### Pick types for an order workflow
-
-| Column | Suggested type | Setup |
-| --- | --- | --- |
-| Order | Text | Keep identifiers such as `NS-1001` as text |
-| Customer | Text | Add a character or word limit if needed |
-| Revenue | Number | Minimum `0`; comma separators on |
-| Units | Number | Minimum `1` |
-| Status | Single Select | Add Pending, Processing, and Completed |
-| Tags | Multi Select | Add reusable tags or source choices from another sheet column |
-| Order Date | Date & Time | Choose a date pattern for chart grouping |
-| Follow-up Date | Date & Time | Use as an action's due-date source |
-| Contact Email | Email | Restrict domains only when the workflow requires it |
-| Website | URL | Require HTTPS if appropriate |
-| Invoice | Attachment | Choose Documents and a suitable maximum file size |
-| Created / Last Updated | Created At / Updated At | Select the timestamp display format |
-| Created By / Updated By | Who Did | Select which person to track |
-
-For choices maintained in another sheet, choose a table-backed option source and its sheet/column rather than typing the options manually. This supplies choice values; it is not a separate Relation type in the selector.
-
-**Column changes affect the shared sheet and its connected forms.** A custom form label changes only that form's presentation. Changing the type does not convert existing values, so review existing data and dependent charts/actions before changing an established column.
-
-## Add users and teams
-
-1. Use **Users** to create the accounts you need. A super admin can manage users; `npm run create-admin` also creates users or changes an existing account's role.
-2. Open your project → **Teams** and create a team such as Sales or Operations.
-3. Set the team's permissions for sheets, actions, charts, projects, and team management.
-4. Add the relevant users to the team.
-
-Use the automatically created Admins team for people who need full project access. Global account roles and project team roles are separate settings.
+The project automatically gets an Admins team containing its owner.
 
 ## Create a manual form
 
-1. Open the project → **Actions** → **Create Action**.
-2. Choose a form action, name it, and select its sheet.
-3. Add fields from the sheet. Set labels, required fields, and any visibility rules.
-4. In settings, select the manual / no-trigger option.
-5. Assign the action to users or teams, then save it.
-6. Sign in as an assignee and open **Dashboard → Tasks View**. The form appears with an **Open form** button.
+Build the form like a Google Form: **each question you add creates a column in the selected sheet**.
 
-Manual form fields must be editable. Configure the sheet's column settings when you need to change data types or choices.
+1. Open **Actions → Create Action** and choose **Form**.
+2. Select Sales Orders as the destination sheet and name the action Capture New Order.
+3. Click **Add field**. Enter the question/column name, select its type, and configure its settings. Repeat for the fields below.
+4. Mark the questions that must be answered as **Required**. Reorder them as needed.
+5. Under **Settings**, choose the manual / no-trigger option.
+6. Under **Permissions**, assign yourself or a team, then save.
+
+| Question | Type | Example setup |
+| --- | --- | --- |
+| Order | Text | An identifier such as NS-1001 |
+| Customer | Text | Customer name |
+| Product | Single Select | Workspace Pro, Team Essentials, Analytics Plus |
+| Units | Number | Minimum 1 |
+| Revenue | Number | Minimum 0; comma separators on |
+| Status | Single Select | Pending, Processing, Completed |
+| Follow-up Date | Date & Time | Choose a date display pattern |
+| Invoice | Attachment | Documents; set a suitable size limit |
+
+![Column type selector in the form builder](../screenshots/column-types.png)
+
+You do not need to create these columns separately in the spreadsheet. **Use existing column** is available when another form should reuse a column already in the sheet. Changing a shared column's type or settings affects the other forms that use it.
+
+## Choose and configure column types
+
+Expand a question and use **Field type** beside its name. Open **More settings** for validation and display options; some types show their settings directly. The [type reference](../features/README.md#column-data-types) lists all 11 choices.
+
+![Number settings for range limits and comma separators](../screenshots/column-number-settings.png)
+
+**Label on this form** changes the question label without renaming its sheet column. Changing a column's type does not convert its existing values.
+
+## Submit the first response
+
+1. Open **Dashboard → Tasks View**.
+2. Find Capture New Order and select **Open form**.
+3. Fill in the questions and choose **Submit response**.
+4. Open **Submissions** to view the saved entry. Open **Data Sheet** to see its row in Sales Orders.
+
+![Completed form with the Submit response button](../screenshots/form-submission.png)
+
+![Saved entries in the Submissions tab](../screenshots/submissions-tab.png)
+
+Further submissions add rows using the same columns. Editing a saved response depends on the action's response-editing permissions.
+
+## Add users and teams
+
+1. Create the user accounts under **Users**.
+2. Open the project → **Teams** and create a team such as Reviewers.
+3. Set the team's project, sheet, action, chart, and team-management permissions.
+4. Add the relevant users.
+5. Assign actions and charts to those users or teams in each action/chart's permissions or assignment settings.
+
+Project permissions control access to tools. Assignments determine which forms, tasks, and charts appear on a person's dashboard.
 
 ## Show a form field conditionally
 
-Example: show **Bulk order quote** only for orders with more than 10 units.
+Example: show **Bulk order quote** only when **Units > 10**.
 
-1. Edit the form action and open **Fields**. Include an editable Number field named Units and another numeric field for the quote.
-2. Expand the quote field. You can use the demo's Revenue column and set **Label on this form** to Bulk order quote.
-3. Turn on **Show only if**. Choose **Units** as the source field.
-4. Choose **Mathematical comparison**, **Greater than**, and enter `10`.
-5. Click **Done**, then save the action. Open **Preview** or the form and try Units = `5`, then `12`: the quote question should appear only for `12`.
+1. Edit the form and add a Number question named Bulk order quote, or give the Revenue field that form label.
+2. Expand that question and turn on **Show only if**.
+3. Choose Units → **Mathematical comparison → Greater than**, then enter `10`.
+4. Choose **Done**, save, and preview the form.
+5. Try Units = 5 and Units = 12. The quote question should appear only for 12.
 
-![Show only if rule using Units greater than 10 for the Bulk order quote field](../screenshots/conditional-field.png)
+![Conditional question using Units greater than 10](../screenshots/conditional-field.png)
 
-Other useful rules include showing Delivery instructions when Delivery method equals Courier, or showing a follow-up question when Contact Email **Has any answer**. Add those source/target fields to your form before creating their rules. Operators vary by the source column's type.
+For a choice field, you could show Delivery instructions when Delivery method equals Courier. Available operators depend on the source field's type.
 
 ## Turn a status change into a task
 
-1. Create another form action on the same sheet, such as **Review Pending Orders**.
-2. Add the information reviewers need. Make reference fields read-only and leave the response fields editable.
-3. Select the field-change trigger, choose Status, and configure a condition such as equals Pending.
-4. Assign the action to its reviewers and save.
-5. Change an order's Status to Pending. Check the assignee's **Tasks View** for the task.
-
-For a follow-up stage, create a second action that watches Status = Processing. A configured on-submit column update can move the row to that stage.
-
-An optional due-date setting uses a date column, an offset, and a time of day. The task is available as soon as it is created, even if its due date is later.
-
-The demo review action uses the Sales Orders sheet and is assigned to Alex Morgan:
-
-![Review Pending Orders configuration showing the source sheet, field-change trigger, and assigned user](../screenshots/project-actions.png)
+Create another action named Review Pending Orders and select the same Sales Orders sheet. Here, **Use existing column** lets you reuse Order, Customer, Revenue, and Status from the first form. Make reference fields read-only and keep response fields editable.
 
 ### Configure and check the trigger condition
 
-In **Edit Action → Settings**, set:
+In **Settings**, configure:
 
-| Setting | Example value |
+| Setting | Value |
 | --- | --- |
 | When should this run? | When a value changes |
 | Watch this column | Status |
 | Trigger condition | Equals specific value |
 | Changes to value | Pending |
 
-Open **Permissions** and assign the reviewers, then save. Change a test row's Status from Draft to Pending and check an assignee's **Tasks View**. Use a fresh test row to distinguish a new task from an existing task for that row and action.
+In **Permissions**, assign the Reviewers team and save. Change a test row's Status from Draft to Pending, then check an assignee's Tasks View for the review task.
 
-![Conditional task trigger configuration for Status becoming Pending](../screenshots/conditional-task-trigger.png)
+![Task trigger watching Status for Pending](../screenshots/conditional-task-trigger.png)
 
-For a high-value review action, watch Revenue and choose **Mathematical comparison → Greater than → 10000**. A change to `12000` matches; a change to `8000` does not. For several accepted statuses, use **Equals any of these** and provide the accepted values. Use **Any change** when every update to the watched column should qualify.
+For a high-value review, watch Revenue and use **Mathematical comparison → Greater than → 10000**. A change to 12000 matches; a change to 8000 does not. **Equals any of these** accepts several values, while **Any change** qualifies every update to the watched column.
 
-These are event-based checks on the watched column. A date becoming older than today does not create a task by itself; configure due dates separately. **Show only if** rules affect form questions and do not replace the action's task trigger.
+Create a fulfilment action watching Status = Processing for the next stage. The action can reuse the same row and show a different set of questions. A configured on-submit column update can move the status between stages.
+
+An optional due date can read Follow-up Date, with an offset and time of day. A date comparison runs on a watched-field change; it does not act as a scheduled timer. **Show only if** controls questions inside a form and does not create tasks.
 
 ## Share a public form
 
-1. Create a manual form action and save it.
-2. Select the action in the **Actions** sidebar.
-3. Turn on **Public Access** and copy the displayed **Public Form URL**.
-4. Open the URL in a signed-out browser and submit a sample response.
-5. Check the connected sheet for the new row. Turn off Public Access when you want to stop accepting responses.
+1. Select your manual form action in **Actions**.
+2. Enable **Public Access** and copy the displayed **Public Form URL**.
+3. Open it while signed out, submit a test response, and check the sheet.
+4. Disable Public Access when you want to stop submissions.
 
-Use a distinct action name across the app. URLs come from the name: **Customer Enquiry** becomes `/forms/customer-enquiry`. Renaming it changes the link. The Public Access control appears for manual form actions.
+The link uses the action's name: Customer Enquiry becomes `/forms/customer-enquiry`. Use a distinct name across the app; renaming it changes the URL.
 
 ## Build and assign a chart
 
-1. Open the project → **Charts** → **Create Chart**.
-2. Select a chart type and source sheet.
-3. Choose the grouping column and aggregation. For revenue by region, use Region, Sum, and Revenue.
-4. Adjust the chart style and assign it to users or teams.
-5. Save and check **Dashboard → Overview** as an assignee.
+1. Open **Charts → Create Chart** and choose a chart type.
+2. Select the sheet containing your form responses.
+3. For revenue by product, choose Product, Sum, and Revenue.
+4. Adjust its appearance, assign users or teams, and save.
+5. Open **Dashboard → Overview** as an assignee.
 
-For a monthly series, use a date column and month grouping. For a pivot, select row and column dimensions and a value aggregation.
+![Saved chart built from sheet data](../screenshots/regional-revenue.png)
 
-![Saved Revenue by Region chart with Sum aggregation and its data breakdown](../screenshots/regional-revenue.png)
+Use a date column and month grouping for a monthly series, or row/column dimensions for a pivot.
 
 ## Work from the dashboard
 
-Use the project selector to narrow the view. **Overview** shows assigned charts. **Tasks View** groups tasks by action and includes manual forms, search, sorting, and Excel export. Open a task, complete its form, and submit it. **Submissions** shows your submitted entries.
+Use the project selector to narrow the dashboard. **Overview** contains assigned charts; **Tasks View** contains manual forms and assigned tasks; **Submissions** contains your saved responses.
 
-![Overview dashboard displaying the demo admin's assigned charts](../screenshots/dashboard-overview.png)
-
-The demo's **Tasks View** includes the new-order form and separate task groups for review and fulfilment:
-
-![Tasks View with the Capture New Order form and 17 assigned tasks](../screenshots/dashboard-tasks.png)
+![Tasks grouped by action on the dashboard](../screenshots/dashboard-tasks.png)
 
 ## Export or copy a project
 
-Use the project's export control to choose which content to include in its ZIP archive. The options cover sheet structure, actions, teams, charts, row data, and attachments. Use the project creation/import flow to import a SheetConnect ZIP. Review assignments and access in the resulting project before using it with your team.
+Use the project export control for a SheetConnect ZIP containing your chosen structure, data, charts, teams, and attachments. Import that ZIP through the project creation flow. Review the resulting assignments before sharing it.
+
+For Excel files, use the spreadsheet export control or **Dashboard → Tasks View → Export Excel** for task reports.
 
 ## Common questions
 
-| Symptom | What to check |
+| Symptom | Check |
 | --- | --- |
-| A chart is visible in a project but missing from the dashboard | Its active state and user/team assignments |
-| An action is missing from Tasks View | Its assignments; manual forms appear directly, while triggered actions need matching rows/events |
-| A teammate cannot open a project section | Their project team membership and that team's permissions |
-| A public form is unavailable | The action is active, is a form, has Public Access enabled, and still has the expected name |
-| A task has no due date | Its action has a configured source date column and the row contains a usable date |
-| Sign-in cannot find the new account | The app, migrations, and user creation script are using the same database and schema |
-
-## Maintenance commands
-
-| Command | Purpose |
-| --- | --- |
-| `npm run lint` | Check application source with ESLint |
-| `npm run db:generate` | Generate SQL migrations after schema changes |
-| `npx tsx scripts/run-migrations.ts` | Apply the project's migration runner |
-| `npm run db:studio` | Browse the database |
-| `npm run create-admin` | Create an account or change its role |
-
-Review generated migrations before applying them to an existing deployment.
+| No columns in a new sheet | Create questions with Add field in a form action |
+| A chart is missing from Overview | Its active state and user/team assignments |
+| A form is missing from Tasks View | Its assignments and manual trigger setting |
+| A triggered task is missing | The watched column, matching value, active action, and assignees |
+| A teammate cannot open a project section | Their team's permissions |
+| A public form is unavailable | Its active state, Public Access setting, and name-derived URL |

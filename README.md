@@ -49,7 +49,8 @@ One application for the UI and API, with JWT sessions, optional Google sign-in, 
 
 | Guide | What's inside |
 | --- | --- |
-| [Get started](docs/how-to/README.md) | Local setup, first project, teams, actions, and charts |
+| [Setup guide](docs/setup/README.md) | Docker Compose, environment, development, builds, and your domain |
+| [How-to guide](docs/how-to/README.md) | Create a project, build forms, and assign tasks |
 | [Features](docs/features/README.md) | What SheetConnect can do and how the pieces fit together |
 | [Architecture](docs/architecture/README.md) | Code layout, data model, and request flows |
 | [Product tour](docs/README.md) | Login, spreadsheets, action configuration, and more screenshots |
