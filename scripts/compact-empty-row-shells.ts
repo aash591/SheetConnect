@@ -10,9 +10,9 @@
 
 import * as dotenv from 'dotenv';
 import postgres from 'postgres';
+import { getDatabaseUrl } from '../src/lib/drizzle/connection-config';
 import { randomUUID } from 'node:crypto';
 
-dotenv.config({ path: '.env.local', quiet: true });
 dotenv.config({ quiet: true });
 
 const args = process.argv.slice(2);
@@ -35,17 +35,7 @@ if (!Number.isSafeInteger(fromPosition) || !Number.isSafeInteger(toPosition) || 
     throw new Error('--from and --to must define a positive position range');
 }
 
-const dbHost = process.env.DB_HOST;
-const dbPassword = process.env.DB_PASSWORD || process.env.SUPABASE_DB_PASSWORD;
-if (!dbHost || !dbPassword) {
-    throw new Error('DB_HOST and DB_PASSWORD (or SUPABASE_DB_PASSWORD) are required');
-}
-
-const dbUser = process.env.DB_USER || 'postgres';
-const dbPort = process.env.DB_PORT || '5432';
-const dbName = process.env.DB_NAME || 'postgres';
-const sslMode = process.env.DB_SSL === 'true' ? 'require' : 'disable';
-const connectionString = `postgresql://${dbUser}:${dbPassword}@${dbHost}:${dbPort}/${dbName}?sslmode=${sslMode}`;
+const connectionString = getDatabaseUrl();
 const sql = postgres(connectionString, { max: 1, connect_timeout: 30 });
 
 const projectEnvironment = (process.env.PROJECT_ENVIRONMENT || 'DEVELOPMENT').toUpperCase();

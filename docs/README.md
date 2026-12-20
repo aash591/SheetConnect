@@ -5,13 +5,14 @@ SheetConnect connects spreadsheet data, forms, tasks, and charts in a project wo
 | Guide | Start here when you want to… |
 | --- | --- |
 | [Setup guide](setup/README.md) | Docker Compose, environment, development, builds, and your domain |
+| [Try the demo](demo.md) | Walk a service request from public intake to customer resolution |
 | [How-to guide](how-to/README.md) | Create a project, build forms that create columns, and assign work |
 | [Features](features/README.md) | Column types, conditions, teams, charts, public forms, and exports |
 | [Architecture](architecture/README.md) | Stack, data flow, caching, batching, and performance optimizations |
 
 ## Product tour
 
-These screenshots use the Northstar Sales demo with fictional orders, five charts, and three actions assigned to Alex Morgan. The [live animated recording](assets/demo.webp) shows cursor movements, opening menus, typing, form submission, saved responses, and chart transitions.
+These earlier screenshots use the Northstar Sales demo with fictional orders, five charts, and three actions assigned to Alex Morgan. The [live animated recording](assets/demo.webp) shows cursor movements, opening menus, typing, form submission, saved responses, and chart transitions.
 
 ### Sign in
 

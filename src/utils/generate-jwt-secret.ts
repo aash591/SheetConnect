@@ -28,7 +28,7 @@ export function displayJWTSecret(): void {
   console.log('\n📋 Add this to your environment variables:');
   console.log(`JWT_SECRET="${secret}"`);
   console.log('\n⚠️  Keep this secret secure and never commit it to version control!');
-  console.log('📝 Add JWT_SECRET to your .env.local file for development');
+  console.log('📝 Add JWT_SECRET to your .env file for development');
   console.log('🚀 Add JWT_SECRET to your production environment variables');
 }
 

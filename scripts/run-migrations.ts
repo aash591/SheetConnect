@@ -10,7 +10,7 @@
  * - DRIZZLE_SCHEMA_FOLDER: Path to schema folder for triggers/constraints (default: ./src/lib/drizzle/schema)
  * - DRIZZLE_SCHEMA_FILES: Comma-separated list of schema files to check (optional, auto-detects if not set)
  * - DRIZZLE_VERIFY_CONSTRAINTS: Set to 'false' to disable constraint verification (default: enabled)
- * - DRIZZLE_DROP_LEGACY_COLUMNS: Set to 'false' to keep DB-only columns (default: enabled)
+ * - DRIZZLE_DROP_LEGACY_COLUMNS: Set to 'true' to drop DB-only columns (default: disabled)
  * - DRIZZLE_SAFETY_BACKUPS: Set to 'false' to disable pre-change row backups (default: enabled)
  * 
  * Usage: 
@@ -23,10 +23,10 @@ import postgres from 'postgres';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as readline from 'readline';
+import { getDatabaseUrl } from '../src/lib/drizzle/connection-config';
 
 // Load environment variables
-dotenv.config({ path: '.env.local' });
-dotenv.config();
+dotenv.config({ quiet: true });
 
 // Parse command-line arguments early for environment and mode flags
 const args = process.argv.slice(2);
@@ -58,48 +58,7 @@ console.log(`   Active schema: ${dbSchema}`);
 console.log(`   DB_SCHEMA_NAME_PROD: ${process.env.DB_SCHEMA_NAME_PROD || '(not set, default used)'}`);
 console.log(`   DB_SCHEMA_NAME_DEV: ${process.env.DB_SCHEMA_NAME_DEV || '(not set, default used)'}\n`);
 
-// Get database connection string
-// Priority: DATABASE_URL > DRIZZLE_DATABASE_URL > drizzle.config.ts logic
-let connectionString: string | undefined = process.env.DATABASE_URL || process.env.DRIZZLE_DATABASE_URL;
-
-// If not set, try to replicate drizzle.config.ts logic
-if (!connectionString) {
-  try {
-    const configPath = path.join(process.cwd(), 'drizzle.config.ts');
-    if (fs.existsSync(configPath)) {
-      const configContent = fs.readFileSync(configPath, 'utf-8');
-
-      // Try to extract direct connection string from config
-      const urlMatch = configContent.match(/url:\s*(['"`])([^'"`]+)\1/);
-      if (urlMatch && urlMatch[2] && !urlMatch[2].includes('process.env') && !urlMatch[2].includes('connectionString')) {
-        connectionString = urlMatch[2];
-      }
-    }
-  } catch (error) {
-    // Ignore errors reading config
-  }
-}
-
-// Fallback: Construct connection string from individual env variables if not set
-if (!connectionString) {
-  const host = process.env.DB_HOST || 'localhost';
-  const port = process.env.DB_PORT || '5432';
-  const user = process.env.DB_USER || 'postgres';
-  const password = process.env.DB_PASSWORD || process.env.SUPABASE_DB_PASSWORD || '';
-  const dbName = process.env.DB_NAME || 'postgres';
-  const sslMode = process.env.DB_SSL === 'true' ? 'require' : 'disable';
-
-  if (process.env.DB_HOST) {
-    connectionString = `postgresql://${user}:${password}@${host}:${port}/${dbName}?sslmode=${sslMode}`;
-  }
-}
-
-if (!connectionString && !addToMigrationOnly) {
-  throw new Error(
-    'DATABASE_URL or DRIZZLE_DATABASE_URL environment variable is required.\n' +
-    'Alternatively, ensure drizzle.config.ts connection logic can be resolved with env vars.'
-  );
-}
+const connectionString = addToMigrationOnly ? undefined : getDatabaseUrl();
 
 // Get migrations folder path
 const migrationsFolder = process.env.DRIZZLE_MIGRATIONS_FOLDER
@@ -159,6 +118,8 @@ function getProtectedLegacyReconciliationTables(): Set<string> {
   return new Set<string>([
     migrationBackupTableName,
     '__drizzle_migrations',
+    '_sheetconnect_migrations',
+    '_sheetconnect_sql_migrations',
     'drizzle_migrations',
     '_prisma_migrations',
   ]);
@@ -997,6 +958,7 @@ async function checkAndFixColumnType(sql: postgres.Sql, tableName: string, colum
 
     // Check if types match
     const typeMatches =
+      normalizedExpected.endsWith('[]') && normalizedCurrent === 'array' && normalizedCurrentUdt === `_${normalizedExpected.slice(0, -2)}` ||
       normalizedExpected.includes('integer') && (normalizedCurrent === 'integer' || normalizedCurrent === 'int4') ||
       normalizedExpected.includes('varchar') && (normalizedCurrent === 'character varying' || normalizedCurrent === 'varchar') ||
       expectedIsTimestampWithTimeZone && currentIsTimestampWithTimeZone ||
@@ -1531,8 +1493,10 @@ async function applyConstraintsAndIndexes(sql: postgres.Sql, sqlContent: string)
   console.log(`   Applying constraints and indexes...`);
 
   for (const stmt of constraintStatements) {
+    // ALTER statements have already been reconciled by applySchemaChanges.
+    if (/^ALTER\s+TABLE\b/i.test(stmt)) continue;
     try {
-      await sql.unsafe(stmt);
+      await sql.unsafe(addIfNotExists(stmt));
       console.log(`     Applied: ${stmt.substring(0, 60)}...`);
     } catch (error: any) {
       const isNonCriticalError =
@@ -1840,7 +1804,9 @@ async function runMigrations() {
   console.log('📡 Connection:', connectionStringForLog);
 
   // Create postgres client
-  const sql = postgres(connectionString, { max: 1 });
+  const sql = postgres(connectionString, { max: 1, idle_timeout: 0, max_lifetime: 0 });
+  // Serialize reconciliation when multiple containers start against one schema.
+  await sql`SELECT pg_advisory_lock(hashtextextended(${`sheetconnect:migrations:${dbSchema}`}, 0))`;
 
   // Check if migrations folder exists
   if (!fs.existsSync(migrationsFolder)) {
@@ -1903,6 +1869,17 @@ async function runMigrations() {
       // Replace ${schemaName} placeholders with actual schema name
       // This handles cases where migration files have template placeholders
       sqlContent = sqlContent.replace(/\\?\$\{schemaName\}/g, dbSchema);
+
+      // Drizzle-generated SQL can contain the schema used during generation.
+      // Remap its table, index and foreign-key qualifiers together so a fresh
+      // deployment can use the configured schema instead of the author's one.
+      const generatedSchemas = new Set(
+        [...sqlContent.matchAll(/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?"([^"]+)"\s*\./gi)]
+          .map((match) => match[1])
+      );
+      for (const generatedSchema of generatedSchemas) {
+        sqlContent = sqlContent.split(`${quoteIdent(generatedSchema)}.`).join(`${quoteIdent(dbSchema)}.`);
+      }
 
       // Extract table names from this migration
       const tableNames = extractTableNames(sqlContent);
@@ -1991,10 +1968,12 @@ async function runMigrations() {
       }
 
       // Apply schema changes (ALTER TABLE statements) for existing tables
-      await applySchemaChanges(sql, tableSql, existingTables);
+      await applySchemaChanges(sql, tableSql, [...existingTables, ...newTables]);
 
       // Execute rest of SQL (ALTER, indexes, etc.) with IF NOT EXISTS for existing tables
-      const restOfSql = tableSql.replace(createTableRegex2, '');
+      const restOfSql = tableSql.replace(createTableRegex2, '')
+        .replace(/ALTER\s+TABLE\s+[^;]+;/gi, '')
+        .replace(/(?:CREATE\s+(?:UNIQUE\s+)?INDEX|DROP\s+(?:INDEX|CONSTRAINT))[^;]+;/gi, '');
       if (restOfSql.trim()) {
         const modifiedRest = addIfNotExists(restOfSql);
         try {

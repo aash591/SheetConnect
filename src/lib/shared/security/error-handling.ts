@@ -38,8 +38,7 @@ export const SECURE_ERROR_MESSAGES = {
   RECORD_NOT_FOUND: 'Record not found',
   RECORD_EXISTS: 'Record already exists',
   
-  // WhatsApp specific
-  WHATSAPP_ERROR: 'WhatsApp service error',
+  // Verification errors
   VERIFICATION_FAILED: 'Verification failed',
   CODE_INVALID: 'Invalid verification code',
   CODE_EXPIRED: 'Verification code expired',
@@ -86,7 +85,6 @@ export const ERROR_CODES = {
   DATABASE_ERROR: 'DATABASE_ERROR',
   RECORD_NOT_FOUND: 'RECORD_NOT_FOUND',
   RECORD_EXISTS: 'RECORD_EXISTS',
-  WHATSAPP_ERROR: 'WHATSAPP_ERROR',
   VERIFICATION_FAILED: 'VERIFICATION_FAILED',
   CODE_INVALID: 'CODE_INVALID',
   CODE_EXPIRED: 'CODE_EXPIRED',
@@ -270,25 +268,6 @@ export function handleCSRFError(context?: Partial<ErrorContext>): NextResponse {
   return createSecureErrorResponse('CSRF_INVALID', 403, {
     ...context,
     severity: ErrorSeverity.HIGH
-  });
-}
-
-/**
- * Handle WhatsApp service errors securely
- */
-export function handleWhatsAppError(
-  error: unknown, 
-  operation: string,
-  context?: Partial<ErrorContext>
-): NextResponse {
-  // Log the actual error for debugging (server-side only)
-  console.error(`WhatsApp error in ${operation}:`, sanitizeErrorForLogging(error));
-  
-  return createSecureErrorResponse('WHATSAPP_ERROR', 500, {
-    ...context,
-    operation,
-    originalError: error,
-    severity: ErrorSeverity.MEDIUM
   });
 }
 

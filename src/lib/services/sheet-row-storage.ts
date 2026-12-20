@@ -1,5 +1,6 @@
 import { and, desc, eq, gte, inArray, lt, or, sql } from 'drizzle-orm';
 import { getDrizzleDB } from '@/lib/drizzle/db';
+import { UNPLACED_SHEET_ROW_INDEX } from '@/lib/shared/sheet-row-index';
 import {
     sheetAlignments,
     sheetBorders,
@@ -183,7 +184,7 @@ interface CrossTableRowShell extends SheetRowShell {
     tableId: string;
 }
 
-export const FALLBACK_SHEET_ROW_INDEX = 2147483647;
+export const FALLBACK_SHEET_ROW_INDEX = UNPLACED_SHEET_ROW_INDEX;
 const SHEET_CELL_UPSERT_BATCH_SIZE = 500;
 const SHEET_STYLE_FRAGMENT_BATCH_SIZE = 2000;
 const SHEET_OBSOLETE_DELETE_GROUP_BATCH_SIZE = 200;

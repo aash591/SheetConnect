@@ -10,6 +10,17 @@ COPY package.json package-lock.json* ./
 # Install dependencies
 RUN npm ci
 
+# Compile maintenance commands with their dependencies; no npm/TS runner at runtime.
+FROM deps AS tools
+COPY scripts ./scripts
+COPY src/lib/drizzle ./src/lib/drizzle
+COPY src/lib/server-env.ts ./src/lib/server-env.ts
+COPY src/lib/shared/permission-model.ts ./src/lib/shared/permission-model.ts
+COPY src/lib/services/example-project.ts ./src/lib/services/example-project.ts
+COPY tsconfig.json ./tsconfig.json
+COPY src/utils/generate-jwt-secret.ts ./src/utils/generate-jwt-secret.ts
+RUN node scripts/build-container-tools.cjs
+
 # Stage 2: Builder
 FROM node:20-alpine AS builder
 WORKDIR /app
@@ -56,9 +67,19 @@ RUN adduser --system --uid 1001 nextjs
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=tools --chown=nextjs:nodejs /app/.next/migration-toolkit/node_modules ./node_modules
+COPY --from=tools --chown=nextjs:nodejs /app/.next/container-tools ./maintenance
+COPY --from=tools --chown=nextjs:nodejs /app/src/lib/drizzle ./src/lib/drizzle
+COPY --from=tools --chown=nextjs:nodejs /app/src/lib/shared/permission-model.ts ./src/lib/shared/permission-model.ts
+COPY --from=builder --chown=nextjs:nodejs /app/drizzle.config.ts ./drizzle.config.ts
+COPY --from=tools --chown=nextjs:nodejs /app/tsconfig.json ./tsconfig.json
+COPY --from=tools --chown=nextjs:nodejs /app/scripts/docker-entrypoint.sh ./docker-entrypoint.sh
+COPY --from=tools --chown=nextjs:nodejs /app/scripts/docker-migrate.sh ./docker-migrate.sh
+COPY --from=tools --chown=nextjs:nodejs /app/scripts/runtime-secret.cjs ./maintenance/runtime-secret.cjs
+RUN sed -i 's/\r$//' docker-entrypoint.sh docker-migrate.sh && chmod 755 docker-entrypoint.sh docker-migrate.sh
 
 # Directories the app writes to at runtime
-RUN mkdir -p uploads .next/cache && chown nextjs:nodejs uploads .next/cache
+RUN mkdir -p uploads .next/cache config runtime-migrations && chown nextjs:nodejs uploads .next/cache config runtime-migrations
 
 # Switch to non-root user
 USER nextjs
@@ -70,4 +91,5 @@ ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
 # Start the application
-CMD ["node", "server.js"]
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
+CMD ["serve"]

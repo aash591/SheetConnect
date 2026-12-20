@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "test:user-deletion": "node --test scripts/tests/user-deletion.test.cjs",
+    "predev": "node scripts/prepare-dev-env.cjs",
     "dev": "next dev",
     "build": "next build",
     "build:docker": "node scripts/docker.js build",
@@ -16,7 +17,7 @@
     "repair:empty-row-shells": "npx tsx scripts/compact-empty-row-shells.ts",
     "migrate:cell-text-values": "npx tsx scripts/backfill-sheet-cell-text-values.ts",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "npx ts-node scripts/run-migrations.ts",
+    "db:migrate": "npx tsx scripts/run-migrations.ts",
     "db:migrate-kit": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio"
@@ -83,6 +84,7 @@
     "autoprefixer": "^10.4.21",
     "baseline-browser-mapping": "^2.10.0",
     "drizzle-kit": "^0.31.8",
+    "esbuild": "0.25.12",
     "eslint": "9.38.0",
     "eslint-config-next": "^16.1.7",
     "postcss": "^8.5.6",

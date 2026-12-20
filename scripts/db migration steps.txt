@@ -1,7 +1,9 @@
 Database Migration Steps
 
-## Update Existing Database (Schema Changes)
-Edit schema in `src/lib/drizzle/schema/`
+Edit schema in src/lib/drizzle/schema/.
 npm run db:generate
 npm run db:migrate
-npx drizzle-kit studio
+npm run db:studio
+
+Docker: docker compose run --rm --no-deps sheetconnect migrate
+Docker generates from the same TS schema using the runtime database/schema settings, then runs scripts/run-migrations.ts.

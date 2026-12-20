@@ -7,6 +7,7 @@ import { eq, and, sql } from 'drizzle-orm';
 import {
   createSecureErrorResponse,
   handleDatabaseError,
+  handleConfigError,
   handleValidationError,
   handleRateLimitError,
   handleCSRFError,
@@ -15,6 +16,7 @@ import {
 import { applyAPISecurityHeaders } from '@/lib/shared/security/security-headers';
 import { createAdminSession } from '@/lib/shared/auth/create-admin-session';
 import { checkRateLimit } from '@/lib/shared/security/rate-limiter';
+import { JWTConfigurationError } from '@/lib/shared/auth/jwt-config';
 
 export async function POST(request: NextRequest) {
   try {
@@ -129,6 +131,13 @@ export async function POST(request: NextRequest) {
     try {
       await createAdminSession(request, response, admin);
     } catch (sessionError) {
+      if (sessionError instanceof JWTConfigurationError) {
+        return handleConfigError(sessionError, 'admin-login', {
+          ip: request.headers.get('x-forwarded-for') || 'unknown',
+          userAgent: request.headers.get('user-agent') || 'unknown',
+          timestamp: new Date().toISOString(),
+        });
+      }
       return handleDatabaseError(sessionError as Error, 'admin-login', {
         operation: 'admin-login',
         ip: request.headers.get('x-forwarded-for') || 'unknown',

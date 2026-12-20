@@ -9,7 +9,7 @@
  * Roles: super_admin, admin, member
  *
  * Database connection priority:
- * - DATABASE_URL / DRIZZLE_DATABASE_URL
+ * - DATABASE_URL
  * - DB_HOST / DB_PORT / DB_USER / DB_PASSWORD / DB_NAME
  */
 
@@ -19,8 +19,8 @@ import * as readline from 'readline';
 import bcrypt from 'bcryptjs';
 import postgres from 'postgres';
 import { getSchemaName } from '../src/lib/drizzle/schema-helper';
+import { getDatabaseUrl } from '../src/lib/drizzle/connection-config';
 
-dotenv.config({ path: '.env.local' });
 dotenv.config();
 
 const projectEnvironment = (process.env.PROJECT_ENVIRONMENT || 'DEVELOPMENT').toUpperCase();
@@ -38,28 +38,6 @@ const DEFAULT_ROLE: Role = 'member';
 
 function maskConnectionString(connectionString: string): string {
   return connectionString.replace(/:\/\/([^:]+):([^@]+)@/, '://$1:****@');
-}
-
-function getConnectionString(): string {
-  const url = process.env.DATABASE_URL || process.env.DRIZZLE_DATABASE_URL;
-  if (url) {
-    return url;
-  }
-
-  const host = process.env.DB_HOST;
-  const port = process.env.DB_PORT || '5432';
-  const user = process.env.DB_USER || 'postgres';
-  const password = process.env.DB_PASSWORD;
-  const dbName = process.env.DB_NAME || 'postgres';
-  const sslMode = process.env.DB_SSL === 'true' ? 'require' : 'disable';
-
-  if (host && password) {
-    return `postgresql://${user}:${password}@${host}:${port}/${dbName}?sslmode=${sslMode}`;
-  }
-
-  throw new Error(
-    'Direct PostgreSQL connection is required. Set DATABASE_URL/DRIZZLE_DATABASE_URL or DB_HOST + DB_PASSWORD.'
-  );
 }
 
 function createReadlineInterface(): readline.Interface {
@@ -154,7 +132,7 @@ async function createAdmin() {
     console.log(`Database Schema: ${schemaName}`);
     console.log(`Environment: ${projectEnvironment}\n`);
 
-    const connectionString = getConnectionString();
+    const connectionString = getDatabaseUrl();
     console.log('Connecting to database...');
     console.log(`Connection: ${maskConnectionString(connectionString)}`);
     client = postgres(connectionString, { max: 1 });
@@ -248,6 +226,9 @@ async function createAdmin() {
     }
 
     const admin = newAdmin[0];
+    await client.unsafe(
+      `INSERT INTO "${schemaName.replace(/"/g, '""')}".instance_setup (id) VALUES ('initial-admin') ON CONFLICT DO NOTHING`
+    );
     console.log('User created successfully.\n');
     console.log('User Details:');
     console.log(`  ID: ${admin.id}`);

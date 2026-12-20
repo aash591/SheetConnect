@@ -4,6 +4,7 @@
  */
 
 export * from './admin';
+export * from './instance-setup';
 // export * from './campaigns';
 // export * from './points';
 // export * from './tiers';

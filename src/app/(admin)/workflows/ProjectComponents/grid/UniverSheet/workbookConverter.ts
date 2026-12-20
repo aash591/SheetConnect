@@ -6,6 +6,7 @@ import {
     WORKBOOK_ROW_BUFFER,
 } from './constants';
 import { normalizeCellData } from './utils';
+import { isPlacedSheetRowIndex } from '@/lib/shared/sheet-row-index';
 
 interface WorkbookSheet {
     id: string;
@@ -54,11 +55,18 @@ export function convertToWorkbook(data: SheetData, projectId: string, resources:
 
         // Data rows
         let maxRowIndex = 0; // Track the maximum row index
-        table.rows.forEach((row, rowIndex) => {
+        const storedRowIndex = (row: Record<string, unknown>) => row._rowIndex ?? (row.data as Record<string, unknown> | undefined)?._rowIndex;
+        const occupiedRows = new Set(table.rows.map(storedRowIndex).filter(isPlacedSheetRowIndex));
+        const assignedRows = new Set<number>();
+        let nextFreeRow = 1;
+        table.rows.forEach((row) => {
             // Determine the visual position of the row
             // Use stored _rowIndex if available, otherwise fallback to sequential packing (rowIndex + 1)
-            const storedIndex = (row as any)._rowIndex ?? (row as any).data?._rowIndex;
-            const dataRowIndex = typeof storedIndex === 'number' ? storedIndex : (rowIndex + 1);
+            const storedIndex = storedRowIndex(row);
+            while (occupiedRows.has(nextFreeRow)) nextFreeRow++;
+            const dataRowIndex = isPlacedSheetRowIndex(storedIndex) && !assignedRows.has(storedIndex) ? storedIndex : nextFreeRow;
+            occupiedRows.add(dataRowIndex);
+            assignedRows.add(dataRowIndex);
             
             // Update maxRowIndex to ensure we include all rows
             maxRowIndex = Math.max(maxRowIndex, dataRowIndex);

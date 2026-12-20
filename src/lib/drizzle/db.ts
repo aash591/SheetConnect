@@ -1,95 +1,14 @@
 /**
  * Drizzle ORM Database Connection
- * Connects to Supabase PostgreSQL database
+ * Connects to the configured PostgreSQL database
  */
 
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { isServer } from '../server-env';
+import { getDatabaseUrl } from './connection-config';
 import * as schema from './schema';
 import { getSchemaName } from './schema-helper';
-
-// Connection string builder
-// Supports both self-hosted (Docker) and cloud Supabase
-// For self-hosted: Extracts host from NEXT_PUBLIC_SUPABASE_URL automatically
-function getConnectionString(): string {
-  if (!isServer()) {
-    throw new Error('Database connection can only be accessed on the server side');
-  }
-
-  // Priority 1: Direct DB Connection using DB_* variables
-  const dbHost = process.env.DB_HOST;
-  const dbPort = process.env.DB_PORT || '5432';
-  const dbUser = process.env.DB_USER || 'postgres';
-  const dbPassword = process.env.DB_PASSWORD || process.env.SUPABASE_DB_PASSWORD;
-  const dbName = process.env.DB_NAME || 'postgres';
-  const dbSsl = process.env.DB_SSL === 'true';
-
-  if (dbHost && dbPassword) {
-    const sslMode = dbSsl ? 'require' : 'disable';
-    return `postgresql://${dbUser}:${dbPassword}@${dbHost}:${dbPort}/${dbName}?sslmode=${sslMode}`;
-  }
-
-  // Priority 2: Legacy Supabase Connection Logic
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-
-  if (!dbPassword) {
-    throw new Error('DB_PASSWORD or SUPABASE_DB_PASSWORD is required');
-  }
-
-  if (!supabaseUrl) {
-    // If we don't have DB_HOST and also don't have SUPABASE_URL, we can't connect.
-    // But since we checked DB_HOST above, if we are here we might only have supabaseUrl or nothing.
-    throw new Error('DB_HOST or NEXT_PUBLIC_SUPABASE_URL is required');
-  }
-
-  // Check if self-hosted (not *.supabase.co domain)
-  const isCloudSupabase = supabaseUrl.includes('.supabase.co');
-
-  if (!isCloudSupabase) {
-    // Self-hosted Supabase (Docker)
-    // Extract host/IP from URL (e.g., http://10.10.20.20:8000 -> 10.10.20.20)
-    const urlObj = new URL(supabaseUrl);
-    const host = process.env.SUPABASE_DB_HOST_POSTGRES_URL || urlObj.hostname; // Allow override, otherwise use URL hostname
-
-    // For self-hosted, try direct PostgreSQL connection first (bypass pooler)
-    // If db container port is exposed, use that. Otherwise, you may need to expose it in docker-compose
-    const directPort = process.env.SUPABASE_DB_PORT_POSTGRES_DIRECT || '5433'; // Use different port to avoid conflict with Supavisor
-    const poolerPort = process.env.SUPABASE_DB_PORT_POSTGRES_POOLER || '6543';
-
-    // Supavisor requires tenant configuration which is complex
-    // Use direct PostgreSQL connection (expose port 5433 in docker-compose.yml)
-    const useDirect = process.env.SUPABASE_DB_USE_DIRECT !== 'false'; // Default to true (use direct)
-    const port = useDirect ? directPort : poolerPort;
-
-    const user = process.env.SUPABASE_DB_USER_POSTGRES || 'postgres';
-    const database = process.env.SUPABASE_DB_NAME_POSTGRES || 'postgres';
-    const sslMode = process.env.SUPABASE_DB_SSL_POSTGRES === 'true' ? 'require' : 'disable';
-
-    // For direct connection (recommended - bypasses Supavisor)
-    if (useDirect) {
-      return `postgresql://${user}:${dbPassword}@${host}:${port}/${database}?sslmode=${sslMode}`;
-    }
-
-    // For pooler (port 6543), use transaction mode connection
-    // Note: Supavisor may require tenant configuration
-    return `postgresql://${user}:${dbPassword}@${host}:${port}/${database}?sslmode=${sslMode}&pgbouncer=true`;
-  }
-
-  // Cloud Supabase - construct from URL
-  // Extract project ref from Supabase URL
-  // Format: https://xxxxx.supabase.co
-  const projectRef = supabaseUrl
-    .replace('https://', '')
-    .replace('.supabase.co', '')
-    .split('.')[0]; // Handle cases with subdomains
-
-  // Use Supabase connection pooler (recommended for serverless)
-  // Port 6543 is for connection pooling, 5432 is direct connection
-  const region = process.env.SUPABASE_REGION || 'us-east-1';
-
-  return `postgresql://postgres.${projectRef}:${dbPassword}@aws-0-${region}.pooler.supabase.com:6543/postgres?sslmode=require`;
-}
 
 // Create postgres client
 let client: postgres.Sql | null = null;
@@ -194,7 +113,7 @@ export function getDrizzleDB() {
   }
 
   // If no connection exists, this will create one synchronously
-  const connectionString = getConnectionString();
+  const connectionString = getDatabaseUrl();
   const connectionStringForLog = connectionString.replace(/:[^:@]+@/, ':****@');
   console.log('🔌 Connecting to:', connectionStringForLog);
 
@@ -237,7 +156,7 @@ export async function getDrizzleDBAsync(): Promise<ReturnType<typeof drizzle>> {
   await resetConnection();
 
   try {
-    const connectionString = getConnectionString();
+    const connectionString = getDatabaseUrl();
 
     // Log connection details (without password) for debugging
     const connectionStringForLog = connectionString.replace(/:[^:@]+@/, ':****@');
@@ -268,7 +187,7 @@ export async function getDrizzleDBAsync(): Promise<ReturnType<typeof drizzle>> {
     await resetConnection();
 
     console.error('❌ Failed to connect to database with Drizzle:', err);
-    const connectionString = getConnectionString();
+    const connectionString = getDatabaseUrl();
     const connectionStringForLog = connectionString.replace(/:[^:@]+@/, ':****@');
     console.error('Connection string used:', connectionStringForLog);
     throw new Error('Drizzle database connection failed');

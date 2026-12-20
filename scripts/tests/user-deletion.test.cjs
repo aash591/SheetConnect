@@ -7,6 +7,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { createRequire } = require('node:module');
 const { randomUUID } = require('node:crypto');
+const { execFileSync } = require('node:child_process');
+const { tmpdir } = require('node:os');
 const ts = require('typescript');
 const { PGlite } = require('@electric-sql/pglite');
 const { drizzle } = require('drizzle-orm/pglite');
@@ -60,8 +62,23 @@ test('user deletion preserves attribution and removes access atomically', async 
   const pg = new PGlite();
   t.after(() => pg.close());
   await pg.exec('CREATE SCHEMA "MARKETING_2"');
-  for (const file of fs.readdirSync(path.join(root, 'drizzle/migrations')).filter(name => name.endsWith('.sql')).sort()) {
-    await pg.exec(fs.readFileSync(path.join(root, 'drizzle/migrations', file), 'utf8'));
+  // Generate from current models, just like Docker, without depending on a
+  // developer's generated SQL files or connecting to their database.
+  const migrationFixture = fs.mkdtempSync(path.join(tmpdir(), 'sheetconnect-user-deletion-'));
+  t.after(() => {
+    if (path.dirname(migrationFixture) !== path.resolve(tmpdir()) || !path.basename(migrationFixture).startsWith('sheetconnect-user-deletion-')) throw Error('Unexpected fixture directory');
+    fs.rmSync(migrationFixture, { recursive: true, force: true });
+  });
+  const migrations = path.join(migrationFixture, 'migrations');
+  const config = path.join(migrationFixture, 'drizzle.config.ts');
+  fs.writeFileSync(config, `export default { dialect: 'postgresql', schema: './src/lib/drizzle/schema/index.ts', out: ${JSON.stringify(migrations.split(path.sep).join('/'))} };`);
+  try {
+    execFileSync(process.execPath, [path.join(root, 'node_modules/drizzle-kit/bin.cjs'), 'generate', `--config=${config}`], { cwd: root, stdio: 'pipe' });
+  } catch (error) {
+    throw new Error(`Test schema generation failed: ${error.stdout?.toString() || ''}${error.stderr?.toString() || ''}`);
+  }
+  for (const file of fs.readdirSync(migrations).filter(name => name.endsWith('.sql')).sort()) {
+    await pg.exec(fs.readFileSync(path.join(migrations, file), 'utf8').replace(/CREATE SCHEMA /g, 'CREATE SCHEMA IF NOT EXISTS '));
   }
   db = drizzle(pg);
   const schema = load(path.join(root, 'src/lib/drizzle/schema/index.ts'));

@@ -1,78 +1,57 @@
-# Setup guide
+# Setup
 
-[All docs](../README.md) · [How-to guide](../how-to/README.md) · [Features](../features/README.md) · [Architecture](../architecture/README.md)
+[All docs](../README.md) | [How-to](../how-to/README.md) | [Updates](updating.md)
 
-## 1. Docker Compose and environment
+## 1. Docker
 
-Install Docker with Compose and create a PostgreSQL database named `sheetconnect`, or use an existing database and adjust `DB_NAME`. The one-time database and account setup commands also need Node.js 20.9+ and npm.
+Install Docker with Compose, then download the project and create your environment file:
 
 ```sh
 git clone https://github.com/aash591/SheetConnect.git
 cd SheetConnect
-cp env.example .env.local
+cp env.example .env
 ```
 
-The included [docker-compose.yml](../../docker-compose.yml) runs the prebuilt app with `3000:3000`, loads `.env.local`, and persists files in `./uploads`. PostgreSQL is provided separately.
+All configuration lives in `.env`. See [env.example](../../env.example) for optional settings.
 
-Install the setup dependencies and generate a secret:
+### With PostgreSQL included
+
+Set `DB_PASSWORD` in `.env`. Keep `DB_HOST=postgres`; choose any `DB_NAME`.
 
 ```sh
-npm ci
-npm run generate-jwt-secret
-```
-
-Edit `.env.local`. Set your database connection and paste the generated secret:
-
-```dotenv
-DB_HOST=your-postgres-host
-DB_PORT=5432
-DB_USER=postgres
-DB_PASSWORD=your-database-password
-DB_NAME=sheetconnect
-DB_SSL=false
-JWT_SECRET=paste-your-generated-secret-here
-
-PROJECT_ENVIRONMENT=PRODUCTION
-DB_SCHEMA_NAME_PROD=public
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-STORAGE_PROVIDER=local
-```
-
-Use a database hostname/IP reachable from the app container. Container `localhost` refers to the container itself. For PostgreSQL on a Docker Desktop host, the app can use `host.docker.internal`; the setup commands on that host should use its host-side database address instead.
-
-Run migrations and create the first account from the source checkout. These scripts are not included in the production image.
-
-```sh
-npx tsx scripts/run-migrations.ts
-npm run create-admin
-```
-
-Select `super_admin` for the first account, then start the app:
-
-```sh
-docker compose pull
 docker compose up -d
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and sign in. Use `docker compose logs -f` to inspect startup logs. All optional settings are listed in [env.example](../../env.example).
+### With your own PostgreSQL
 
-## 2. Development server
-
-Use the same source checkout and `.env.local`, with a database address reachable from your development machine. For a development schema, set `PROJECT_ENVIRONMENT=DEVELOPMENT` and `DB_SCHEMA_NAME_DEV` to the schema you want to use; run migrations and create your user in that schema.
-
-Stop the Docker app first if it is using port 3000:
+Create the database first. In `.env`, set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`, or use `DATABASE_URL`. Enable `DB_SSL=true` if your provider requires TLS; connection URLs need their own SSL settings.
 
 ```sh
-docker compose stop
+docker compose -f docker-compose.external.yml up -d
+```
+
+Use `host.docker.internal` for a database running on your Docker Desktop host. Keep using `-f docker-compose.external.yml` for this setup's Compose commands.
+
+Open **[localhost:3000](http://localhost:3000)** and create your admin account. Startup runs migrations automatically, creates a signing secret if needed, and adds the [example project](../demo.md) to an empty workspace.
+
+Database data persists in a Docker volume with the included PostgreSQL, or in your own database. Uploads are in `./uploads`. Follow the [update guide](updating.md) before upgrading.
+
+## 2. Development
+
+Install Node.js 20.9+ and npm. Use a PostgreSQL database reachable from your machine. Set its connection in `.env` and set `PROJECT_ENVIRONMENT=DEVELOPMENT`. For a local database, use `DB_HOST=localhost`.
+
+```sh
 npm ci
+npm run db:generate
+npm run db:migrate
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [localhost:3000](http://localhost:3000). Stop any Docker app using port 3000 first. When returning to the bundled Docker setup, restore `DB_HOST=postgres` and `PROJECT_ENVIRONMENT=PRODUCTION`.
 
-## 3. Build and run
+## 3. Build
 
-For a production Node.js build:
+For Node.js, with your database and `.env` configured:
 
 ```sh
 npm ci
@@ -80,30 +59,18 @@ npm run build
 npm start
 ```
 
-For your own Docker image, set `VER` in `.env.local`, then run:
+For Docker, set `VER` in `.env`:
 
 ```sh
+npm ci
 npm run build:docker
+docker compose up -d --no-build
 ```
 
-This builds `aash591/sheetconnect:v<VER>`. Set the same tag in `docker-compose.yml`, then run `docker compose up -d` to use it. Keep `.env.local` and the uploads volume on the deployment machine.
+The Docker build updates both Compose files and `.env` to use the built version. For your own database, use the external Compose file in the last command.
 
-## 4. Serve your domain with cloudflared
+## 4. Use your domain
 
-If you have a domain managed by Cloudflare, use a Cloudflare Tunnel to serve the running app over HTTPS.
+If your domain is on Cloudflare, install **cloudflared** on the same host as SheetConnect. Create a tunnel and point your hostname, such as `sheets.example.com`, to `http://localhost:3000`.
 
-1. In the Cloudflare dashboard, open **Networking → Tunnels** and create a tunnel.
-2. Select your server's operating system. Install and run `cloudflared` on the same host as SheetConnect using the command Cloudflare provides.
-3. Add a **Published application** route:
-
-   | Setting | Value |
-   | --- | --- |
-   | Hostname | `sheets.example.com` |
-   | Service URL | `http://localhost:3000` |
-
-4. Set `NEXT_PUBLIC_APP_URL=https://sheets.example.com` in `.env.local` and restart the app. For Compose, use `docker compose up -d --force-recreate`.
-5. Open `https://sheets.example.com`.
-
-The service URL above assumes `cloudflared` runs on the host, not inside another container. If Google sign-in is enabled, register `https://sheets.example.com/api/admin/auth/google/callback` as its redirect URI.
-
-See Cloudflare's [tunnel setup instructions](https://developers.cloudflare.com/tunnel/get-started/) for the current installation commands and dashboard steps.
+Follow [Cloudflare's tunnel setup guide](https://developers.cloudflare.com/tunnel/get-started/), then open your domain over HTTPS.

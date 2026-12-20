@@ -43,7 +43,7 @@ Sources checked December 17, 2026: [Airtable formulas](https://support.airtable.
 
 **[Next.js 16](https://nextjs.org/) · [React 19](https://react.dev/) · [TypeScript](https://www.typescriptlang.org/) · [Univer](https://univer.ai/) · [PostgreSQL](https://www.postgresql.org/) · [Drizzle ORM](https://orm.drizzle.team/) · [Recharts](https://recharts.github.io/) · [Tailwind CSS](https://tailwindcss.com/)**
 
-One application for the UI and API, with JWT sessions, optional Google sign-in, local or Supabase file storage, and Docker support.
+One application for the UI and API, with JWT sessions, optional Google sign-in, and local or Supabase file storage. Docker Compose includes PostgreSQL, automatic migrations, and first-admin setup in your browser.
 
 ## Explore
 

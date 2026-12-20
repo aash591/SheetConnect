@@ -12,21 +12,14 @@
 
 import * as dotenv from 'dotenv';
 import postgres from 'postgres';
+import { getDatabaseUrl } from '../src/lib/drizzle/connection-config';
 import { randomUUID } from 'node:crypto';
 import { rebuildCellPayloadFromStorage, STRUCTURED_CELL_VALUE_TYPE } from '../src/lib/utils/sheet-cell-storage';
 
-dotenv.config({ path: '.env.local', quiet: true });
 dotenv.config({ quiet: true });
 
 const apply = process.argv.slice(2).includes('--apply');
-const dbHost = process.env.DB_HOST;
-const dbPassword = process.env.DB_PASSWORD || process.env.SUPABASE_DB_PASSWORD;
-
-if (!dbHost || !dbPassword) {
-    throw new Error('DB_HOST and DB_PASSWORD (or SUPABASE_DB_PASSWORD) are required');
-}
-
-const connectionString = `postgresql://${process.env.DB_USER || 'postgres'}:${dbPassword}@${dbHost}:${process.env.DB_PORT || '5432'}/${process.env.DB_NAME || 'postgres'}?sslmode=${process.env.DB_SSL === 'true' ? 'require' : 'disable'}`;
+const connectionString = getDatabaseUrl();
 const sql = postgres(connectionString, { max: 1, connect_timeout: 30 });
 const projectEnvironment = (process.env.PROJECT_ENVIRONMENT || 'DEVELOPMENT').toUpperCase();
 const schemaName = projectEnvironment === 'PRODUCTION'

@@ -32,7 +32,7 @@ coverage
 .env*.local
 .env.*.local
 # Secrets must stay out of the Docker build context.
-# Public build-time values are read via Docker secret mount from .env.local.
+# Public build-time values are read via Docker secret mount from .env.
 
 # Git
 .git
@@ -54,8 +54,15 @@ coverage
 *.tsbuildinfo
 next-env.d.ts
 
-# Scripts (not needed in production)
-scripts
+# Include only the tools needed to build the container maintenance commands.
+scripts/*
+!scripts/build-container-tools.cjs
+!scripts/docker-entrypoint.sh
+!scripts/run-migrations.ts
+!scripts/create-admin.ts
+!scripts/docker-migrate.sh
+!scripts/runtime-secret.cjs
+!scripts/seed-example.ts
 
 # Local user files and reference docs (uploads is mounted as a volume at runtime)
 uploads
@@ -63,5 +70,7 @@ univer docs
 
 # Database files
 current_database
+gitignore
+drizzle/.migration-history
 drizzle/migrations
 

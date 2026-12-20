@@ -22,6 +22,14 @@ export interface JWTConfig {
 export const JWT_ISSUER = 'sheetconnect';
 export const JWT_AUDIENCE = 'auth-app';
 
+export class JWTConfigurationError extends Error {
+  readonly name = 'JWTConfigurationError';
+  readonly code = 'JWT_CONFIG';
+  constructor(message: string, readonly reason: string) {
+    super(message);
+  }
+}
+
 const DURATION_MULTIPLIERS = {
   s: 1,
   m: 60,
@@ -57,18 +65,18 @@ export function getJWTConfig(): JWTConfig {
   const secret = process.env.JWT_SECRET;
   
   if (!secret) {
-    throw new Error('JWT_SECRET environment variable is required');
+    throw new JWTConfigurationError('JWT_SECRET environment variable is required', 'missing-signing-secret');
   }
 
   // Validate secret strength
   if (secret.length < 64) {
-    throw new Error('JWT_SECRET must be at least 64 characters long for security');
+    throw new JWTConfigurationError('JWT_SECRET must be at least 64 characters long for security', 'invalid-signing-secret-length');
   }
 
   // Validate secret contains sufficient entropy
   const entropy = calculateEntropy(secret);
   if (entropy < 4.0) {
-    throw new Error('JWT_SECRET must contain sufficient entropy (mix of letters, numbers, symbols)');
+    throw new JWTConfigurationError('JWT_SECRET must contain sufficient entropy (mix of letters, numbers, symbols)', 'invalid-signing-secret');
   }
 
   const expiresIn = process.env.JWT_EXPIRES_IN || '1h';
