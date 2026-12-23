@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 
 # Stage 1: Dependencies
-FROM node:20-alpine AS deps
+FROM node:26.15.1-alpine AS deps
 WORKDIR /app
 
 # Copy package files
@@ -22,7 +22,7 @@ COPY src/utils/generate-jwt-secret.ts ./src/utils/generate-jwt-secret.ts
 RUN node scripts/build-container-tools.cjs
 
 # Stage 2: Builder
-FROM node:20-alpine AS builder
+FROM node:26.15.1-alpine AS builder
 WORKDIR /app
 
 # Copy dependencies from deps stage
@@ -52,7 +52,7 @@ RUN cd .next/standalone && rm -rf \
     src scripts uploads "univer docs"
 
 # Stage 3: Runner
-FROM node:20-alpine AS runner
+FROM node:26.15.1-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production

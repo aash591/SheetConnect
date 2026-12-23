@@ -11,7 +11,7 @@ async function main() {
     absWorkingDir: root,
     bundle: true,
     platform: 'node',
-    target: 'node20',
+    target: 'node26',
     minify: true,
     sourcemap: false,
     logLevel: 'info',

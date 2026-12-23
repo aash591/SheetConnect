@@ -38,7 +38,7 @@ Database data persists in a Docker volume with the included PostgreSQL, or in yo
 
 ## 2. Development
 
-Install Node.js 20.9+ and npm. Use a PostgreSQL database reachable from your machine. Set its connection in `.env` and set `PROJECT_ENVIRONMENT=DEVELOPMENT`. For a local database, use `DB_HOST=localhost`.
+Install Node.js 26.15.1 LTS and npm. Use a PostgreSQL database reachable from your machine. Set its connection in `.env` and set `PROJECT_ENVIRONMENT=DEVELOPMENT`. For a local database, use `DB_HOST=localhost`.
 
 ```sh
 npm ci
