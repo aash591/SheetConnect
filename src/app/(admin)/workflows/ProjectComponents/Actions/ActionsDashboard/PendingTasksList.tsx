@@ -20,6 +20,8 @@ import { Button } from '@/components/ui/Button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/Select';
 import TaskCard from './TaskCard';
 import TaskReportMenu from './TaskReportMenu';
+import { TaskSearchFilters } from './TaskSearchFilters';
+import type { TaskFilterAction, TaskSearchFilter } from '@/lib/utils/task-search-filters';
 import type { PendingTask, TaskCardView } from './TaskCard';
 import AssignedWorkflowCard, { ActionWorkflow } from './AssignedWorkflowCard';
 import { cn } from '@/lib/utils';
@@ -294,6 +296,10 @@ export default function PendingTasksList({
     const [refreshing, setRefreshing] = useState(false);
     const [submittedTotal, setSubmittedTotal] = useState<number | null>(null);
     const [searchInput, setSearchInput] = useState('');
+    const [filterState, setFilterState] = useState<{ projectId?: string; filters: TaskSearchFilter[] }>();
+    const [filterOptions, setFilterOptions] = useState<{ projectId?: string; actions: TaskFilterAction[] }>();
+    const taskFilters = filterState?.projectId === projectId ? filterState?.filters ?? [] : [];
+    const serializedFilters = taskFilters.length > 0 ? JSON.stringify(taskFilters) : '';
     const [taskSort, setTaskSort] = useState<TaskSort>('default');
     const [appliedTaskSort, setAppliedTaskSort] = useState<TaskSort>('default');
     const [currentPage, setCurrentPage] = useState(1);
@@ -320,11 +326,12 @@ export default function PendingTasksList({
     // including over a midnight rollover, without needing a refresh.
     const [nowMs, setNowMs] = useState(() => Date.now());
     const debouncedSearch = useDebounce(searchInput, 400);
-    const isSearchActive = searchInput.trim().length > 0;
+    const isSearchActive = searchInput.trim().length > 0 || Boolean(serializedFilters);
+    const hasAppliedSearch = Boolean(debouncedSearch.trim() || serializedFilters);
     const containerRef = useRef<HTMLDivElement>(null);
     const loadingGroupIdsRef = useRef(new Set<string>());
     const taskRequestRef = useRef<AbortController | null>(null);
-    const loadedFiltersRef = useRef<{ search: string; projectId?: string } | null>(null);
+    const loadedFiltersRef = useRef<{ search: string; filters: string; projectId?: string } | null>(null);
     const chainedTaskRefreshRef = useRef<number | null>(null);
     const isListMobile = useMediaQuery('(max-width: 768px)');
 
@@ -342,6 +349,7 @@ export default function PendingTasksList({
 
             params.set('page', '1');
             params.set('limit', KANBAN_PAGE_SIZE.toString());
+            if (serializedFilters) params.set('filters', serializedFilters);
             if (debouncedSearch) {
                 params.set('search', debouncedSearch);
                 params.set('timeZone', Intl.DateTimeFormat().resolvedOptions().timeZone);
@@ -371,9 +379,10 @@ export default function PendingTasksList({
 
             setTasks(nextTasks);
             setAppliedTaskSort(taskSort);
-            loadedFiltersRef.current = { search: debouncedSearch, projectId };
+            loadedFiltersRef.current = { search: debouncedSearch, filters: serializedFilters, projectId };
             setSupplementalDueTasks(allTasks.filter((task) => supplementalIds.has(task.id)));
             setTaskGroupSummaries(nextSummaries);
+            setFilterOptions({ projectId, actions: json.filterActions ?? [] });
             setPagination(json.pagination || EMPTY_PAGINATION);
             setKanbanGroupLoadState(Object.fromEntries(
                 nextSummaries.map((group) => [
@@ -396,7 +405,7 @@ export default function PendingTasksList({
                 setRefreshing(false);
             }
         }
-    }, [debouncedSearch, projectId, taskSort]);
+    }, [debouncedSearch, projectId, serializedFilters, taskSort]);
 
     const fetchSubmittedTotal = useCallback(async () => {
         try {
@@ -417,7 +426,8 @@ export default function PendingTasksList({
 
     useEffect(() => {
         const loadedFilters = loadedFiltersRef.current;
-        const keepBoardVisible = loadedFilters?.search === debouncedSearch && loadedFilters.projectId === projectId;
+        const keepBoardVisible = loadedFilters?.search === debouncedSearch &&
+            loadedFilters.filters === serializedFilters && loadedFilters.projectId === projectId;
         void fetchData(keepBoardVisible);
         return () => {
             taskRequestRef.current?.abort();
@@ -426,7 +436,7 @@ export default function PendingTasksList({
                 chainedTaskRefreshRef.current = null;
             }
         };
-    }, [debouncedSearch, fetchData, projectId]);
+    }, [debouncedSearch, fetchData, projectId, serializedFilters]);
 
     useEffect(() => {
         void fetchSubmittedTotal();
@@ -540,6 +550,7 @@ export default function PendingTasksList({
                 paginateGroupTasks: 'true',
             });
 
+            if (serializedFilters) params.set('filters', serializedFilters);
             if (debouncedSearch) {
                 params.set('search', debouncedSearch);
                 params.set('timeZone', Intl.DateTimeFormat().resolvedOptions().timeZone);
@@ -596,7 +607,7 @@ export default function PendingTasksList({
         } finally {
             if (!signal.aborted) loadingGroupIdsRef.current.delete(group.id);
         }
-    }, [appliedTaskSort, debouncedSearch, kanbanGroupLoadState, loading, projectId, refreshing, taskSort]);
+    }, [appliedTaskSort, debouncedSearch, kanbanGroupLoadState, loading, projectId, refreshing, serializedFilters, taskSort]);
 
     const handlePageChange = (newPage: number) => {
         setCurrentPage(newPage);
@@ -832,15 +843,15 @@ export default function PendingTasksList({
     };
 
     return (
-        <div ref={containerRef} data-task-list className="flex h-full min-h-0 flex-col gap-2.5">
-            <dl className="flex flex-wrap items-baseline gap-x-5 gap-y-1 px-0.5">
-                <div className="flex items-baseline gap-2">
+        <div ref={containerRef} data-task-list className="flex min-h-0 flex-1 flex-col gap-2.5">
+            <dl className="flex flex-wrap items-baseline gap-2">
+                <div className="flex items-baseline gap-2 rounded-lg border border-border bg-card px-3 py-1.5">
                     <dt className="text-sm text-muted-foreground">Pending tasks</dt>
                     <dd className="text-sm font-semibold tabular-nums text-foreground">
                         {loading ? <Skeleton className="h-5 w-9" /> : totalTaskCount.toLocaleString()}
                     </dd>
                 </div>
-                <div className="flex items-baseline gap-2">
+                <div className="flex items-baseline gap-2 rounded-lg border border-border bg-card px-3 py-1.5">
                     <dt className="text-sm text-muted-foreground">Submitted</dt>
                     <dd className="text-sm font-semibold tabular-nums text-foreground">
                         {submittedTotal === null ? <Skeleton className="h-5 w-9" /> : submittedTotal.toLocaleString()}
@@ -852,16 +863,25 @@ export default function PendingTasksList({
 
             <div
                 data-task-search-sticky
-                className="sticky top-0 z-30 flex flex-col gap-2 bg-background lg:flex-row lg:items-center lg:justify-between md:static"
+                className="sticky top-0 z-30 flex shrink-0 flex-col gap-2 bg-background lg:flex-row lg:items-center lg:justify-between"
             >
-                <div className="flex min-w-0 items-center gap-2 lg:flex-1">
+                <div className="flex min-w-0 flex-wrap items-center gap-2 lg:flex-1">
                     <SearchBar
                         value={searchInput}
                         onChange={(event) => setSearchInput(event.target.value)}
-                        aria-label="Search tasks, workflows or dates"
-                        placeholder="Search tasks, workflows or dates..."
+                        aria-label={serializedFilters ? 'Search selected actions and fields' : 'Search tasks, workflows or dates'}
+                        placeholder={serializedFilters ? 'Search within filters…' : 'Search tasks, workflows or dates...'}
                         className="h-9"
-                        containerClassName="min-w-0 flex-1 lg:max-w-lg"
+                        containerClassName="min-w-0 flex-[1_1_100%] sm:flex-1 lg:max-w-lg"
+                        endControl={(
+                            <TaskSearchFilters
+                                key={projectId ?? 'all'}
+                                projectId={projectId}
+                                actions={filterOptions?.projectId === projectId ? filterOptions?.actions ?? [] : []}
+                                value={taskFilters}
+                                onChange={(filters) => setFilterState({ projectId, filters })}
+                            />
+                        )}
                     />
                     <Select
                         value={taskSort}
@@ -914,23 +934,26 @@ export default function PendingTasksList({
                     {!loading && !taskLoadFailed && tasks.length === 0 && (
                         <div className="flex flex-col items-start gap-2 rounded-lg border border-border bg-card p-4 sm:p-5">
                             <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                                {debouncedSearch ? (
+                                {hasAppliedSearch ? (
                                     <Search className="size-4 text-muted-foreground" aria-hidden="true" />
                                 ) : (
                                     <CheckCircle2 className="size-4 text-primary" aria-hidden="true" />
                                 )}
-                                {debouncedSearch ? 'No matching tasks' : 'No pending tasks'}
+                                {hasAppliedSearch ? 'No matching tasks' : 'No pending tasks'}
                             </h3>
                             {debouncedSearch && (
                                 <p className="break-all text-sm text-muted-foreground">No tasks match “{debouncedSearch}”.</p>
                             )}
-                            {debouncedSearch ? (
+                            {hasAppliedSearch ? (
                                 <button
                                     type="button"
-                                    onClick={() => setSearchInput('')}
+                                    onClick={() => {
+                                        setSearchInput('');
+                                        setFilterState({ projectId, filters: [] });
+                                    }}
                                     className="rounded-md border border-border px-2.5 py-1.5 text-sm font-medium text-foreground hover:bg-muted"
                                 >
-                                    Clear search
+                                    Clear search and filters
                                 </button>
                             ) : onGoToActions ? (
                                 <button
@@ -1068,6 +1091,7 @@ function KanbanBoard({
     onTaskCompleted: (taskId: string) => void;
 }) {
     const boardRef = useRef<HTMLDivElement>(null);
+    const boardTrackRef = useRef<HTMLDivElement>(null);
     const dragStateRef = useRef<{
         pointerId: number;
         startX: number;
@@ -1077,45 +1101,80 @@ function KanbanBoard({
     } | null>(null);
     const horizontalScrollFrameRef = useRef(0);
     const [isDragging, setIsDragging] = useState(false);
-    const [boardHeight, setBoardHeight] = useState<number | null>(null);
     const [horizontalScroll, setHorizontalScroll] = useState({ value: 0, max: 0, thumbSize: 100 });
     const hasHorizontalOverflow = horizontalScroll.max > 1;
 
     useLayoutEffect(() => {
         const board = boardRef.current;
+        const track = boardTrackRef.current;
         const scroller = board?.closest('main');
         const root = board?.closest<HTMLElement>('[data-task-list]');
         const searchBar = root?.querySelector<HTMLElement>('[data-task-search-sticky]');
-        if (!board || !scroller || !root || !searchBar) return;
+        const content = searchBar?.nextElementSibling;
+        if (!board || !track || !scroller || !root || !searchBar || !content) return;
 
         let animationFrame = 0;
-        // Sized so the page can scroll until the search bar reaches the top. This must not
-        // depend on the scroll position, or the scroll limit moves while the user scrolls.
-        const updateHeight = () => {
-            window.cancelAnimationFrame(animationFrame);
-            animationFrame = window.requestAnimationFrame(() => {
-                const content = searchBar.nextElementSibling;
-                if (!content) return;
-                // Measured from the content below, since the search bar is sticky on phones.
-                const spaceAboveBoard = searchBar.offsetHeight
-                    + parseFloat(getComputedStyle(searchBar).marginBottom)
-                    + (parseFloat(getComputedStyle(root).rowGap) || 0)
-                    + board.getBoundingClientRect().top - content.getBoundingClientRect().top;
-                const visibleHeight = Math.min(scroller.clientHeight, window.visualViewport?.height ?? Infinity);
-                setBoardHeight(Math.max(240, Math.floor(visibleHeight - spaceAboveBoard - 12)));
-            });
+        let wheelTarget: number | undefined;
+        const minimumBoardHeight = 160;
+        const measureBoard = () => {
+            const viewportBottom = window.visualViewport
+                ? window.visualViewport.offsetTop + window.visualViewport.height
+                : window.innerHeight;
+            const bounds = scroller.getBoundingClientRect();
+            const bottom = Math.min(bounds.bottom, viewportBottom);
+            const { paddingTop, paddingBottom } = getComputedStyle(scroller);
+            const topPadding = parseFloat(paddingTop);
+            const bottomPadding = parseFloat(paddingBottom);
+            const boardTop = track.getBoundingClientRect().top;
+            const toolbarSpace = searchBar.getBoundingClientRect().height
+                + (parseFloat(getComputedStyle(root).rowGap) || 0)
+                + boardTop - content.getBoundingClientRect().top;
+
+            // Reserve the full board height so growing the viewport does not move the page's scroll limit.
+            const trackHeight = Math.max(minimumBoardHeight, Math.round(bottom - bounds.top - topPadding - bottomPadding - toolbarSpace));
+            const viewportHeight = Math.min(trackHeight, Math.max(minimumBoardHeight, Math.round(bottom - bottomPadding - boardTop)));
+            track.style.setProperty('--task-board-track', `${trackHeight}px`);
+            track.style.setProperty('--task-board-viewport', `${viewportHeight}px`);
         };
 
-        updateHeight();
+        const updateHeight = () => {
+            window.cancelAnimationFrame(animationFrame);
+            animationFrame = window.requestAnimationFrame(measureBoard);
+        };
+
+        const resetWheelTarget = () => { wheelTarget = undefined; };
+        const scrollPageFirst = (event: WheelEvent) => {
+            if (event.deltaY < 0) resetWheelTarget();
+            if (!event.cancelable || event.ctrlKey || event.shiftKey || event.deltaY <= 0 || event.deltaY <= Math.abs(event.deltaX)) return;
+            const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+            if (maxScroll - scroller.scrollTop <= 1) return;
+
+            const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
+                : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? scroller.clientHeight : 1;
+            const delta = event.deltaY * unit;
+            const useNativeMomentum = event.deltaMode === WheelEvent.DOM_DELTA_PIXEL && delta < 40;
+            event.preventDefault();
+            wheelTarget = Math.min(maxScroll, Math.max(scroller.scrollTop, wheelTarget ?? 0) + delta);
+            scroller.scrollTo({ top: wheelTarget, behavior: useNativeMomentum ? 'instant' : 'auto' });
+        };
+
+        measureBoard();
         const resizeObserver = new ResizeObserver(updateHeight);
         resizeObserver.observe(scroller);
         resizeObserver.observe(searchBar);
+        resizeObserver.observe(root);
+        scroller.addEventListener('scroll', updateHeight, { passive: true });
+        scroller.addEventListener('scrollend', resetWheelTarget);
+        board.addEventListener('wheel', scrollPageFirst, { passive: false });
         window.addEventListener('resize', updateHeight);
         window.visualViewport?.addEventListener('resize', updateHeight);
 
         return () => {
             window.cancelAnimationFrame(animationFrame);
             resizeObserver.disconnect();
+            scroller.removeEventListener('scroll', updateHeight);
+            scroller.removeEventListener('scrollend', resetWheelTarget);
+            board.removeEventListener('wheel', scrollPageFirst);
             window.removeEventListener('resize', updateHeight);
             window.visualViewport?.removeEventListener('resize', updateHeight);
         };
@@ -1149,7 +1208,7 @@ function KanbanBoard({
             resizeObserver.disconnect();
             window.removeEventListener('resize', updateScrollMetrics);
         };
-    }, [boardHeight, groups.length]);
+    }, [groups.length]);
 
     useEffect(() => () => {
         window.cancelAnimationFrame(horizontalScrollFrameRef.current);
@@ -1169,7 +1228,8 @@ function KanbanBoard({
         }, null);
 
         if (nearestColumn) {
-            board.scrollTo({ left: nearestColumn.offsetLeft, behavior: 'smooth' });
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            board.scrollTo({ left: nearestColumn.offsetLeft, behavior: reduceMotion ? 'instant' : 'smooth' });
         }
     };
 
@@ -1178,7 +1238,7 @@ function KanbanBoard({
         // Portaled dialogs bubble through the React tree but sit outside the board in the DOM.
         const target = event.target;
         if (!(target instanceof Element) || !event.currentTarget.contains(target)) return;
-        if (target.closest('button, a, input, select, textarea')) return;
+        if (target.closest('button:not([data-task-card-open]), a, input, select, textarea')) return;
         beginHorizontalDrag(event.currentTarget);
 
         dragStateRef.current = {
@@ -1252,17 +1312,13 @@ function KanbanBoard({
     };
 
     return (
-        <div
+        <div ref={boardTrackRef} data-task-board className="h-[var(--task-board-track,24rem)] w-full shrink-0">
+          <div
             className={cn(
-                'flex w-full shrink-0 select-none flex-col overflow-hidden',
+                'flex h-[var(--task-board-viewport,24rem)] w-full select-none flex-col overflow-hidden',
                 isDragging ? 'cursor-grabbing' : 'cursor-grab',
             )}
-            style={{
-                height: boardHeight ? `${boardHeight}px` : 'calc(100dvh - 160px)',
-                minHeight: boardHeight ? `${boardHeight}px` : 'calc(100dvh - 160px)',
-                flexBasis: boardHeight ? `${boardHeight}px` : 'calc(100dvh - 160px)',
-            }}
-        >
+          >
             <div
                 ref={boardRef}
                 role="region"
@@ -1277,7 +1333,7 @@ function KanbanBoard({
             >
                 <div
                     className={cn(
-                        'flex h-full items-stretch gap-2 sm:gap-3',
+                        'relative flex h-full items-stretch gap-2.5 sm:gap-3',
                         groups.length === 1 ? 'w-full min-w-0' : 'min-w-max',
                     )}
                 >
@@ -1295,8 +1351,8 @@ function KanbanBoard({
             </div>
 
             {hasHorizontalOverflow && (
-                <div className="relative flex h-8 shrink-0 items-center rounded-md border-t border-border bg-background px-2 focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring">
-                    <div className="pointer-events-none absolute inset-x-2 top-1/2 h-0.5 -translate-y-1/2 rounded-full bg-slate-300/80">
+                <div className="relative mt-1 flex h-6 shrink-0 items-center rounded-lg border border-border bg-card px-2 focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring">
+                    <div className="pointer-events-none absolute inset-x-2 top-1/2 h-1 -translate-y-1/2 rounded-full bg-muted">
                         <div
                             className="absolute inset-y-0 rounded-full bg-primary/70"
                             style={{
@@ -1317,6 +1373,7 @@ function KanbanBoard({
                     />
                 </div>
             )}
+          </div>
         </div>
     );
 }
@@ -1363,8 +1420,8 @@ function KanbanColumn({
         <section
             data-kanban-column
             className={cn(
-                'flex h-full shrink-0 snap-start flex-col overflow-hidden rounded-lg border border-border bg-card sm:w-[300px] xl:w-[clamp(17.5rem,22vw,21rem)]',
-                isOnlyGroup ? 'w-full' : 'w-[calc(100vw-3.25rem)]',
+                'flex h-full shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-border bg-secondary/65 sm:w-[clamp(16rem,19vw,19rem)]',
+                isOnlyGroup ? 'w-full' : 'w-[calc(100vw-3.5rem)]',
             )}
         >
             <TaskGroupHeader group={group} variant="kanban" />
@@ -1375,7 +1432,7 @@ function KanbanColumn({
                     tabIndex={0}
                     role="region"
                     aria-label={`${group.workflowName} tasks`}
-                    className="h-full overflow-y-auto overscroll-y-auto [scrollbar-width:thin] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-[-1px] focus-visible:outline-ring"
+                    className="flex h-full flex-col gap-2 overflow-y-auto overscroll-y-auto p-2 [scrollbar-width:thin] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-[-1px] focus-visible:outline-ring"
                 >
                     {group.tasks.map((task, index) => (
                         <React.Fragment key={task.id}>
@@ -1388,7 +1445,7 @@ function KanbanColumn({
                                 showActionLabel={group.isDueLane}
                             />
                             {hasNextPage && index === loadTriggerIndex && (
-                                <div ref={loadTriggerRef} className="h-px" aria-hidden="true" />
+                                <div ref={loadTriggerRef} className="h-px shrink-0" aria-hidden="true" />
                             )}
                         </React.Fragment>
                     ))}

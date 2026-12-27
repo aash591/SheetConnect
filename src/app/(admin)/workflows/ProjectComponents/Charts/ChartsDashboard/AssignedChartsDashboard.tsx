@@ -372,7 +372,7 @@ export default function AssignedChartsDashboard({ projectId }: AssignedChartsDas
     return (
         <div className="flex h-full min-h-0 flex-col gap-4">
             {/* Header controls */}
-            <div className="flex items-center justify-between flex-wrap gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
                 <h2 className="text-base font-semibold text-foreground">Assigned charts</h2>
                 <button
                     onClick={() => fetchChartsAndData(true)}
@@ -393,15 +393,15 @@ export default function AssignedChartsDashboard({ projectId }: AssignedChartsDas
                 contentClassName="flex min-h-0 flex-1 flex-col"
             >
                 {chartsWithData.length === 0 ? (
-                    <div className="flex h-full min-h-0 flex-1 flex-col items-center justify-center rounded-lg border border-border bg-card px-4 py-8 text-center md:p-12">
-                        <div className="w-16 h-16 bg-card rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-gray-100">
-                            <FileBarChart className="h-8 w-8 text-gray-300" />
+                    <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-border bg-card px-5 py-10 text-center">
+                        <div className="mb-3 flex size-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                            <FileBarChart className="size-5" aria-hidden="true" />
                         </div>
-                        <h3 className="text-lg font-bold text-gray-900 mb-2">
-                            No Charts Assigned
+                        <h3 className="text-base font-semibold text-foreground">
+                            No charts assigned
                         </h3>
-                        <p className="text-gray-500 max-w-sm mx-auto">
-                            You don&apos;t have any charts assigned to you yet. Charts assigned to you or your teams will appear here.
+                        <p className="mt-1 max-w-xs text-sm text-muted-foreground">
+                            Charts assigned to you or your teams will appear here.
                         </p>
                     </div>
                 ) : (
@@ -518,7 +518,7 @@ function DashboardChartCard({
     return (
         <article
             ref={cardRef}
-            className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card lg:[grid-row-end:span_var(--chart-card-rows)] lg:odd:col-start-1 lg:even:col-start-2"
+            className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card lg:[grid-row-end:span_var(--chart-card-rows)] lg:odd:col-start-1 lg:even:col-start-2"
         >
             <header className="border-b border-border px-4 py-2.5">
                 <h3 className="break-words text-base font-semibold text-foreground">{chart.name}</h3>

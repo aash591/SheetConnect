@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import '@/styles/globals.css';
 import { ServiceWorkerRegister } from '@/components/ui/ServiceWorkerRegister';
 import { AppConfigProvider } from '@/components/providers/AppConfigProvider';
@@ -47,9 +48,11 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <meta name="theme-color" content={LIGHT_THEME_CHROME} suppressHydrationWarning />
-        <script dangerouslySetInnerHTML={{ __html: initializeColorTheme }} />
       </head>
       <body suppressHydrationWarning>
+        <Script id="initialize-color-theme" strategy="beforeInteractive">
+          {initializeColorTheme}
+        </Script>
         <AppConfigProvider appName={appName}>
           <ColorThemeSync />
           <ServiceWorkerRegister />

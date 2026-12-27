@@ -5,7 +5,7 @@ import {
     LogLevel,
     Univer
 } from '@univerjs/core';
-import { FUniver } from '@univerjs/core/lib/facade';
+import { FUniver } from '@univerjs/core/facade';
 
 import type { DependencyOverride, IUniverConfig, Plugin, PluginCtor } from '@univerjs/core';
 

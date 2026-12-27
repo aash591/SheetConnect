@@ -6,12 +6,16 @@ import { ToastProvider } from '@/components/ui/Toast';
 import { AdminSidebar } from '@/components/ui/AdminSidebar';
 import { AdminHeader } from '@/components/ui/AdminHeader';
 import { AdminProjectProvider } from '@/lib/admin/AdminProjectContext';
+import { ProjectHeaderActionsContext } from '@/lib/admin/ProjectHeaderTargetContext';
+import { ProjectPermissionsContext, useProjectPermissions } from '@/hooks/useProjectPermissions';
 import { ChangePasswordModal } from '@/components/ui/ChangePasswordModal';
 import { ProfileEditModal } from '@/components/ui/ProfileEditModal';
 import ViewSessionsModal from '@users/ViewSessionsModal';
 import TableSkeleton from '@workflows/grid/UniverSheet/components/TableSkeleton';
 import { ADMIN_USER_SESSION_KEY } from '@workflows/grid/UniverSheet/browserCache';
 import { useAppConfig } from '@/components/providers/AppConfigProvider';
+import { cn } from '@/lib/utils';
+import styles from './admin-layout.module.css';
 import {
     buildCurrentAdminRoute,
     clearAdminRouteRestoreState,
@@ -67,11 +71,16 @@ export default function AdminLayoutClient({
     const [isAuthenticated, setIsAuthenticated] = useState(Boolean(initialAdminUser));
     const [adminUser, setAdminUser] = useState<AdminUser | null>(initialAdminUser);
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [projectActionsTarget, setProjectActionsTarget] = useState<HTMLDivElement | null>(null);
     const [profileModalOpen, setProfileModalOpen] = useState(false);
     const [changePasswordModalOpen, setChangePasswordModalOpen] = useState(false);
     const [sessionsModalOpen, setSessionsModalOpen] = useState(false);
 
     const pathname = usePathname();
+    const projectId = pathname.match(/^\/workflows\/([^/]+)/)?.[1];
+    const projectAccess = useProjectPermissions(isAuthenticated ? projectId : undefined);
+    const isTable = /^\/workflows\/[^/]+\/tables\/[^/]+$/.test(pathname);
+    const isSheetWorkspace = isTable || /^\/workflows\/[^/]+$/.test(pathname);
     const router = useRouter();
     const redirectingRef = useRef(false);
     const sessionExpiryTimeoutRef = useRef<number | null>(null);
@@ -294,10 +303,11 @@ export default function AdminLayoutClient({
     return (
         <ToastProvider>
             <AdminProjectProvider adminId={adminUser?.id}>
-            <div className="flex h-screen admin-page-bg text-slate-900 font-sans light-mode">
-                <div className="hidden lg:block fixed inset-y-0 left-0 z-50">
+            <div className={cn('flex h-dvh min-h-0 text-foreground font-sans light-mode', styles.shell)}>
+                <div className={cn('relative z-40 hidden shrink-0 lg:block', isSheetWorkspace && 'w-12')}>
                     <AdminSidebar
                         role={adminUser?.role}
+                        persistent={!isSheetWorkspace}
                     />
                 </div>
 
@@ -308,7 +318,7 @@ export default function AdminLayoutClient({
                     />
                 )}
 
-                <div className={`lg:hidden fixed inset-y-0 left-0 z-50 w-64 bg-card transform transition-transform duration-300 ease-in-out ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+                <div inert={!sidebarOpen} className={`lg:hidden fixed inset-y-0 left-0 z-50 w-64 bg-card transform transition-transform duration-300 ease-in-out motion-reduce:transition-none ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
                     <AdminSidebar
                         role={adminUser?.role}
                         isMobile={true}
@@ -316,7 +326,8 @@ export default function AdminLayoutClient({
                     />
                 </div>
 
-                <div className="flex-1 flex flex-col lg:pl-12 min-w-0 transition-all duration-300 relative z-10">
+                <ProjectPermissionsContext.Provider value={projectId ? { projectId, access: projectAccess } : null}>
+                <div className={cn('relative z-10 flex min-w-0 flex-1 flex-col', styles.frame, isSheetWorkspace && styles.sheetFrame)}>
                     <AdminHeader
                         adminUser={adminUser}
                         onLogout={handleLogout}
@@ -325,10 +336,15 @@ export default function AdminLayoutClient({
                         onOpenSessions={() => setSessionsModalOpen(true)}
                         toggleSidebar={() => setSidebarOpen(true)}
                         title={getHeaderTitle(pathname, appName)}
+                        projectActionsRef={setProjectActionsTarget}
                     />
 
-                    <main className="relative flex-1 overflow-auto p-3 sm:p-4 md:p-5">
-                        {isAuthenticated ? children : pathname.includes('/tables/') ? (
+                    <main className={cn('relative flex-1 overflow-auto', styles.content, isSheetWorkspace && styles.sheetContent)}>
+                        {isAuthenticated ? (
+                            <ProjectHeaderActionsContext.Provider value={projectActionsTarget}>
+                                {children}
+                            </ProjectHeaderActionsContext.Provider>
+                        ) : isTable ? (
                             <div className="relative h-full w-full overflow-hidden">
                                 <TableSkeleton />
                             </div>
@@ -339,6 +355,7 @@ export default function AdminLayoutClient({
                         )}
                     </main>
                 </div>
+                </ProjectPermissionsContext.Provider>
 
                 {isAuthenticated && <ProfileEditModal
                     open={profileModalOpen}

@@ -392,7 +392,7 @@ export async function POST(request: NextRequest) {
                 || count > MAX_ROW_POSITION_MUTATION_COUNT
                 || (ids !== undefined && (
                     ids.length !== count
-                    || ids.some((id: unknown) => typeof id !== 'string' || id.trim() === '')
+                    || ids.some((id: unknown) => id !== null && (typeof id !== 'string' || id.trim() === ''))
                 ))
             ) {
                 return NextResponse.json(

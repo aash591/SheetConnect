@@ -66,9 +66,11 @@ SelectScrollDownButton.displayName = SelectPrimitive.ScrollDownButton.displayNam
 
 const SelectContent = React.forwardRef<
     React.ElementRef<typeof SelectPrimitive.Content>,
-    React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
->(({ className, children, ...props }, ref) => (
-    <SelectPrimitive.Portal>
+    React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content> & {
+        portalContainer?: React.ComponentPropsWithoutRef<typeof SelectPrimitive.Portal>['container']
+    }
+>(({ className, children, portalContainer, ...props }, ref) => (
+    <SelectPrimitive.Portal container={portalContainer}>
         {/**
          * `select-content-auto-width` allows the dropdown to size to its content
          * (long option text) instead of being constrained to the trigger width.

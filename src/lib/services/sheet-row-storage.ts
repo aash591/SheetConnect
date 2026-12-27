@@ -2306,7 +2306,7 @@ export async function insertBlankTableRowsAtIndex(params: {
     tableId: string;
     startIndex: number;
     count: number;
-    ids?: string[];
+    ids?: Array<string | null>;
 }) {
     if (!Number.isFinite(params.startIndex) || !Number.isFinite(params.count) || params.count < 1) {
         return [];

@@ -29,6 +29,7 @@ interface WorkbookSheet {
 interface UniverWorkbook {
     id: string;
     name: string;
+    locale: string;
     sheetOrder: string[];
     sheets: Record<string, WorkbookSheet>;
     resources: unknown[];
@@ -133,6 +134,7 @@ export function convertToWorkbook(data: SheetData, projectId: string, resources:
     return {
         id: `workbook-${projectId}`,
         name: 'Project Workbook',
+        locale: 'en-US',
         sheetOrder: data.tables.map(t => t.id),
         sheets,
         resources,

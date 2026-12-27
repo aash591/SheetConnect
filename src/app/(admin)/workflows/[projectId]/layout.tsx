@@ -6,7 +6,7 @@ export default function ProjectLayout({
     children: React.ReactNode;
 }) {
     return (
-        <div className="w-full h-full overflow-hidden bg-card rounded-lg shadow-sm">
+        <div className="h-full min-w-0 overflow-hidden rounded-xl border border-border bg-card">
             {children}
         </div>
     );

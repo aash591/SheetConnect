@@ -1,196 +1,112 @@
-'use client';
+﻿'use client';
 
-import { useState, useEffect, useMemo } from 'react';
-import { ClipboardList, CheckCircle2, BarChart3 } from 'lucide-react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { BarChart3, CheckCircle2, ClipboardList } from 'lucide-react';
 import SubmittedEntriesList from '@workflows/Actions/ActionsDashboard/SubmittedEntriesList';
 import PendingTasksList from '@workflows/Actions/ActionsDashboard/PendingTasksList';
 import AssignedChartsDashboard from '@workflows/Charts/ChartsDashboard/AssignedChartsDashboard';
 import type { ActionWorkflow } from '@workflows/Actions/ActionsDashboard/AssignedWorkflowCard';
-import { cn } from '@/lib/utils';
 import { useAdminProjects } from '@/lib/admin/AdminProjectContext';
+import { cn } from '@/lib/utils';
+import adminStyles from '../admin-layout.module.css';
+import styles from './dashboard.module.css';
 
-interface Project {
-  id: string;
-  name: string;
-  description: string | null;
-}
+const dashboardViews = [
+  { id: 'stats', label: 'Overview', icon: BarChart3 },
+  { id: 'pending', label: 'Tasks', icon: ClipboardList },
+  { id: 'submissions', label: 'Submissions', icon: CheckCircle2 },
+] as const;
 
-type DashboardTab = 'stats' | 'pending' | 'submissions';
+type DashboardView = typeof dashboardViews[number]['id'];
 const DASHBOARD_ACTIVE_TAB_KEY = 'sheetconnect:dashboard:active-tab';
 
-const isDashboardTab = (value: string): value is DashboardTab =>
-  value === 'stats' || value === 'pending' || value === 'submissions';
+function readSavedView(): DashboardView {
+  try {
+    const saved = window.localStorage.getItem(DASHBOARD_ACTIVE_TAB_KEY);
+    return dashboardViews.find(({ id }) => id === saved)?.id ?? 'stats';
+  } catch {
+    return 'stats';
+  }
+}
+
+const subscribeToSavedView = (onChange: () => void) => {
+  window.addEventListener('storage', onChange);
+  return () => window.removeEventListener('storage', onChange);
+};
+const readServerView = () => null;
 
 export default function AdminDashboard() {
   const [workflows, setWorkflows] = useState<ActionWorkflow[]>([]);
-  const [activeTab, setActiveTab] = useState<DashboardTab>('stats');
-  const [hasRestoredTab, setHasRestoredTab] = useState(false);
+  const [selectedView, setSelectedView] = useState<DashboardView | null>(null);
+  const savedView = useSyncExternalStore(subscribeToSavedView, readSavedView, readServerView);
+  const activeView = selectedView ?? savedView;
+  const { selectedProjectId, isProjectSelectionReady } = useAdminProjects();
 
-  // Project Filtering State
-  const { projects: availableProjects, selectedProjectId, isProjectSelectionReady } = useAdminProjects();
-
-  // Share the assigned workflows between standalone forms and task report options.
   useEffect(() => {
-    const fetchAssignedWorkflows = async () => {
+    const controller = new AbortController();
+
+    async function fetchAssignedWorkflows() {
       try {
         const response = await fetch('/api/admin/workflows/assigned', {
           credentials: 'include',
+          signal: controller.signal,
         });
         const data = await response.json();
-
-        if (data.success) {
-          setWorkflows(data.data || []);
-        }
+        if (data.success) setWorkflows(data.data || []);
       } catch (error) {
-        console.error('Failed to fetch assigned workflows:', error);
+        if (!controller.signal.aborted) console.error('Failed to fetch assigned workflows:', error);
       }
-    };
+    }
 
-    fetchAssignedWorkflows();
+    void fetchAssignedWorkflows();
+    return () => controller.abort();
   }, []);
 
-  // Restore active dashboard tab from localStorage on refresh/navigation.
-  useEffect(() => {
+  function selectView(view: DashboardView) {
+    setSelectedView(view);
     try {
-      const savedTab = window.localStorage.getItem(DASHBOARD_ACTIVE_TAB_KEY);
-      if (savedTab && isDashboardTab(savedTab)) {
-        setActiveTab(savedTab);
-      }
+      window.localStorage.setItem(DASHBOARD_ACTIVE_TAB_KEY, view);
     } catch {
-      // Ignore storage errors (private mode / blocked storage).
-    } finally {
-      setHasRestoredTab(true);
+      // The current selection still works without storage.
     }
-  }, []);
+  }
 
-  // Persist current active tab so browser remembers user choice.
-  useEffect(() => {
-    if (!hasRestoredTab) return;
-    try {
-      window.localStorage.setItem(DASHBOARD_ACTIVE_TAB_KEY, activeTab);
-    } catch {
-      // Ignore storage errors.
-    }
-  }, [activeTab, hasRestoredTab]);
-
-  // Pending tasks are now managed internally by PendingTasksList component
-  // Submissions are now managed internally by SubmittedEntriesList component
-
-  const standaloneForms = useMemo(() => workflows.filter(wf => {
-    const trigger = wf.formConfig?.trigger;
-    return !trigger?.type || trigger.type === 'none';
-  }), [workflows]);
-
-  // Combine user's projects with projects from assigned workflows/tasks to create a full project list
-  const allProjects = useMemo(() => {
-    const projectMap = new Map<string, Project>();
-
-    // 1. Add fetched projects (owned)
-    availableProjects.forEach(p => {
-      projectMap.set(p.id, { ...p, description: null });
-    });
-
-    // 2. Add projects from assigned workflows
-    standaloneForms.forEach(wf => {
-      const pId = wf.projectId;
-      const pName = wf.projectName;
-      if (pId && !projectMap.has(pId)) {
-        projectMap.set(pId, { id: pId, name: pName || 'Unknown Project', description: null });
-      }
-    });
-
-    // Tasks and submissions projects are handled internally by their components
-
-    return Array.from(projectMap.values()).sort((a, b) => a.name.localeCompare(b.name));
-  }, [availableProjects, standaloneForms]);
-
-  // Filter content based on selected project
-  const filteredWorkflows = selectedProjectId === 'all'
-    ? standaloneForms
-    : standaloneForms.filter(wf => wf.projectId === selectedProjectId);
-  const isDashboardReady = isProjectSelectionReady && hasRestoredTab;
+  const projectId = selectedProjectId === 'all' ? undefined : selectedProjectId;
+  const actionWorkflows = useMemo(() => workflows.filter(workflow => {
+    const triggerType = workflow.formConfig?.trigger?.type;
+    return (!triggerType || triggerType === 'none') && (!projectId || workflow.projectId === projectId);
+  }), [projectId, workflows]);
+  const isReady = isProjectSelectionReady && activeView !== null;
 
   return (
-    <div className="m-0 flex h-full min-h-0 flex-col space-y-2.5 p-0">
-      <div className="flex w-full items-center gap-0.5 overflow-x-auto border-b border-border no-scrollbar">
-        <button
-          onClick={() => setActiveTab('stats')}
-          className={cn(
-            "flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2 py-2 text-sm font-medium transition-colors sm:flex-none sm:px-4",
-            activeTab === 'stats'
-              ? "border-primary text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          )}
-        >
-          <BarChart3 className={cn("w-4 h-4 transition-colors", activeTab === 'stats' ? "text-primary" : "")} />
-          Overview
-        </button>
-
-        <button
-          onClick={() => setActiveTab('pending')}
-          className={cn(
-            "flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2 py-2 text-sm font-medium transition-colors sm:flex-none sm:px-4",
-            activeTab === 'pending'
-              ? "border-primary text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          )}
-        >
-          <ClipboardList className={cn("size-4 shrink-0", activeTab === 'pending' ? "text-primary" : "")} aria-hidden="true" />
-          Tasks View
-        </button>
-
-        <button
-          onClick={() => setActiveTab('submissions')}
-          className={cn(
-            "flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2 py-2 text-sm font-medium transition-colors sm:flex-none sm:px-4",
-            activeTab === 'submissions'
-              ? "border-primary text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          )}
-        >
-          <CheckCircle2 className={cn("w-4 h-4 transition-colors", activeTab === 'submissions' ? "text-primary" : "")} />
-          Submissions
-        </button>
+    <div className={cn('flex flex-col gap-4 sm:gap-5', activeView === 'submissions' ? 'h-full min-h-[22rem]' : 'min-h-full')}>
+      <div className={cn(styles.toolbar, 'shrink-0')}>
+        <h1 className={styles.title}>Dashboard</h1>
+        <div className={cn(adminStyles.views, styles.views)} role="group" aria-label="Dashboard views">
+          {dashboardViews.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              className={adminStyles.view}
+              aria-pressed={(activeView ?? 'stats') === id}
+              aria-controls="dashboard-view"
+              onClick={() => selectView(id)}
+            >
+              <Icon className="size-4 shrink-0" aria-hidden="true" />
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Tab Content Area */}
-      <div className="flex min-h-0 flex-1 flex-col" aria-busy={!isDashboardReady}>
-        {!isDashboardReady && (
-          <p role="status" className="text-sm text-muted-foreground">Loading dashboard…</p>
+      <section id="dashboard-view" className="flex min-h-0 min-w-0 flex-1 flex-col" aria-busy={!isReady}>
+        {!isReady && <p role="status" className="text-sm text-muted-foreground">Loading dashboard…</p>}
+        {isReady && activeView === 'stats' && <AssignedChartsDashboard projectId={projectId} />}
+        {isReady && activeView === 'pending' && (
+          <PendingTasksList projectId={projectId} actionWorkflows={actionWorkflows} reportWorkflows={workflows} />
         )}
-        {/* Stats Content */}
-        {isDashboardReady && activeTab === 'stats' && (
-          <div className="h-full min-h-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <AssignedChartsDashboard
-              projectId={selectedProjectId === 'all' ? undefined : selectedProjectId}
-            />
-          </div>
-        )}
-
-        {/* Pending Tasks Content */}
-        {isDashboardReady && activeTab === 'pending' && (
-          <div className="h-full min-h-0">
-            <PendingTasksList
-              projectId={selectedProjectId === 'all' ? undefined : selectedProjectId}
-              actionWorkflows={filteredWorkflows}
-              reportWorkflows={workflows}
-            />
-          </div>
-        )}
-
-
-
-        {/* Submitted Entries Content */}
-        {isDashboardReady && activeTab === 'submissions' && (
-          <div className="h-full min-h-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <SubmittedEntriesList
-              projectId={selectedProjectId === 'all' ? undefined : selectedProjectId}
-            />
-          </div>
-        )}
-
-        {/* Charts Content - Removed as it's now Stats */}
-      </div>
+        {isReady && activeView === 'submissions' && <SubmittedEntriesList projectId={projectId} />}
+      </section>
     </div>
   );
 }

@@ -529,7 +529,7 @@ export default function ActionsSidebar({ projectId }: ActionsSidebarProps) {
                 tableActions={tableActions}
                 tableContent={
                     selectedWorkflow && workflowConfig ? (
-                        <div className="space-y-4 sm:space-y-6">
+                        <div className="mx-auto w-full max-w-3xl space-y-4 sm:space-y-6">
                             {/* Action Overview */}
                             <div className="space-y-3 rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-slate-100 p-4 sm:space-y-4 sm:p-5">
                                 <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">

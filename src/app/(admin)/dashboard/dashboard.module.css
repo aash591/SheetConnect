@@ -1,0 +1,32 @@
+.toolbar {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.title {
+  color: hsl(var(--foreground));
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+
+.views {
+  align-self: stretch;
+}
+
+@media (max-width: 359px) {
+  .views svg {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .toolbar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}

@@ -30,6 +30,7 @@ import { UniverSheetsHyperLinkPreset } from '@univerjs/preset-sheets-hyper-link'
 import UniverPresetSheetsHyperLinkEnUS from '@univerjs/preset-sheets-hyper-link/locales/en-US';
 
 import { IAuthzIoService, ICommandService, LocaleType, mergeLocales, ThemeService, Univer, UserManagerService } from '@univerjs/core';
+import { InsertRowMutation, RemoveRowMutation } from '@univerjs/sheets';
 import { HoverManagerService, SheetPermissionUserManagerService } from '@univerjs/sheets-ui';
 import { IContextMenuService } from '@univerjs/ui';
 
@@ -1913,6 +1914,15 @@ const UniverSheet = function ({ projectId, tableId }: UniverSheetProps) {
                 | null = null;
             const fullTableClearPromises = new Map<string, Promise<boolean>>();
             const suppressedFullTableClearMutations = new Map<string, number>();
+            const pendingRowWrites = new Map<string, Promise<void>>();
+            const queueRowWrite = (tableId: string, write: () => Promise<void>) => {
+                const pending = (pendingRowWrites.get(tableId) ?? Promise.resolve()).then(write);
+                pendingRowWrites.set(tableId, pending);
+                const clear = () => {
+                    if (pendingRowWrites.get(tableId) === pending) pendingRowWrites.delete(tableId);
+                };
+                void pending.then(clear, clear);
+            };
             interface ActivePasteSession {
                 id: string;
                 tableId: string | null;
@@ -2664,6 +2674,7 @@ const UniverSheet = function ({ projectId, tableId }: UniverSheetProps) {
                     'sheet.command.insert-row-by-range',
                     'sheet.command.remove-row-confirm',
                     'sheet.command.remove-row',
+                    RemoveRowMutation.id,
                     'sheet.command.set-tab-color',
                     'sheet.mutation.set-worksheet-name',
                     'sheet.command.clear-selection-all',
@@ -3090,69 +3101,6 @@ const UniverSheet = function ({ projectId, tableId }: UniverSheetProps) {
                     }
                 }
 
-                // Handle row deletion
-                if (command.id === 'sheet.command.remove-row-confirm' || command.id === 'sheet.command.remove-row') {
-                    const params = command.params as any;
-                    let range = params?.range;
-                    const workbook = univerInstance.univerAPI.getActiveWorkbook();
-                    const sheet = workbook?.getActiveSheet();
-
-                    if (!range && sheet) {
-                        const selection = (sheet as any).getSelection?.() || (sheet as any).getActiveSelection?.();
-                        if (selection) {
-                            range = selection.range || selection.getRange?.() || selection;
-                        }
-                    }
-
-                    if (range && sheet) {
-                        const sheetId = sheet.getSheetId();
-                        const dbId = sheetIdMap.get(sheetId) || sheetId;
-                        const table = sheetData.tables.find(t => t.id === dbId || t.id === sheetId);
-
-                        if (table) {
-                            const startRow = range.startRow ?? range.getRow?.() ?? 0;
-                            const endRow = range.endRow ?? range.getLastRow?.() ?? startRow;
-
-                            // Check for header deletion attempt
-                            if (startRow === 0) {
-                                return;
-                            }
-
-                            const rowCount = (endRow - startRow + 1) || 1;
-
-                            deleteRows(table.id, startRow, rowCount).then((success) => {
-                                if (success) {
-                                    // Update local data: Remove rows and shift subsequent rows UP
-                                    // 1. Remove deleted rows
-                                    for (let i = 0; i < rowCount; i++) {
-                                        delete table.rows[startRow + i];
-                                    }
-
-                                    // 2. Shift subsequent rows UP
-                                    const rowIndices = Object.keys(table.rows)
-                                        .map(Number)
-                                        .sort((a, b) => a - b);
-
-                                    for (const idx of rowIndices) {
-                                        if (idx >= startRow + rowCount) {
-                                            const newIdx = idx - rowCount;
-                                            table.rows[newIdx] = table.rows[idx];
-                                            delete table.rows[idx];
-
-                                            // Update internal index if accessible
-                                            if (table.rows[newIdx]) {
-                                                (table.rows[newIdx] as any)._rowIndex = newIdx;
-                                            }
-                                        }
-                                    }
-                                    table.totalRows = Math.max(0, (table.totalRows ?? getTableMaxRowIndex(table)) - rowCount);
-                                    table.loadedRows = Math.max(0, Math.min(table.loadedRows ?? 0, table.totalRows));
-                                }
-                            });
-                        }
-                    }
-                }
-
                 if (command.id === 'sheet.mutation.move-columns') {
                     const params = command.params as any;
                     const subUnitId = params?.subUnitId;
@@ -3296,10 +3244,8 @@ const UniverSheet = function ({ projectId, tableId }: UniverSheetProps) {
                     }
                 }
 
-                // Handle Undo/Redo specific row mutations
-                // When Undoing a Delete, Univer emits 'sheet.mutation.insert-row'
-                // When Undoing an Insert, Univer emits 'sheet.mutation.remove-row'
-                if (command.id === 'sheet.mutation.insert-row') {
+                // Undoing a delete restores the row before replaying its cell values.
+                if (command.id === InsertRowMutation.id) {
                     const params = command.params as any;
                     const trigger = params?.trigger;
 
@@ -3315,101 +3261,67 @@ const UniverSheet = function ({ projectId, tableId }: UniverSheetProps) {
                                 const startRow = range.startRow;
                                 const rowCount = (range.endRow - range.startRow + 1) || 1;
 
-                                // Extract original IDs if available (Undo case) to ensure we restore with same UUIDs
-                                const ids: string[] = [];
-                                const rowInfo = params.rowInfo;
-                                if (rowInfo) {
-                                    for (let i = 0; i < rowCount; i++) {
-                                        const rowIndex = startRow + i;
-                                        const rowData = rowInfo[rowIndex];
-                                        if (rowData && rowData.custom && rowData.custom.rowId) {
-                                            ids.push(rowData.custom.rowId);
-                                        } else {
-                                            ids.push(undefined as any);
-                                        }
-                                    }
-                                }
-
-                                // Shift local rows down to make space (mirroring backend behavior)
-                                // We must iterate backwards to verify we don't overwrite rows as we shift
-                                const indicesToShift = Object.keys(table.rows)
-                                    .map(Number)
-                                    .filter(idx => idx >= startRow && !isNaN(idx))
-                                    .sort((a, b) => b - a);
-
-                                indicesToShift.forEach(idx => {
-                                    const row = table.rows[idx];
-                                    if (row) {
-                                        table.rows[idx + rowCount] = row;
-                                        // Update internal index for findRowByVisualIndex
-                                        const r = row as any;
-                                        if (r.data) r.data._rowIndex = idx + rowCount;
-                                        else r._rowIndex = idx + rowCount;
-
-                                        delete table.rows[idx];
-                                    }
+                                const ids = Array.from({ length: rowCount }, (_, offset) => {
+                                    const id = params.rowInfo?.[startRow + offset]?.custom?.rowId;
+                                    return typeof id === 'string' && id.trim() ? id : null;
                                 });
 
-                                insertRows(table.id, startRow, rowCount, ids).then((result) => {
-                                    if (result) {
-                                        // Update local data
-                                        result.forEach((row: any) => {
-                                            // Drizzle returning() order is not guaranteed, so use the _rowIndex from valid data
-                                            const rowIndex = (row.data as any)?._rowIndex ?? (row as any)._rowIndex;
+                                queueRowWrite(table.id, async () => {
+                                    const result = await insertRows(table.id, startRow, rowCount, ids);
+                                    if (!result) return;
 
-                                            if (typeof rowIndex === 'number') {
-                                                table.rows[rowIndex] = row;
-                                            } else {
-                                                // Ignore rows without a resolved visual index.
-                                            }
-                                        });
-                                        table.totalRows = (table.totalRows ?? getTableMaxRowIndex(table)) + result.length;
-                                        table.loadedRows = Math.max(table.loadedRows ?? 0, startRow + result.length - 1);
-                                    }
+                                    const totalRows = table.totalRows ?? getTableMaxRowIndex(table);
+                                    // Shift from the bottom so rows are not overwritten.
+                                    const indicesToShift = Object.keys(table.rows).map(Number)
+                                        .filter(index => index >= startRow)
+                                        .sort((a, b) => b - a);
+                                    indicesToShift.forEach(index => {
+                                        const nextIndex = index + rowCount;
+                                        table.rows[nextIndex] = { ...table.rows[index], _rowIndex: nextIndex };
+                                        delete table.rows[index];
+                                    });
+
+                                    result.forEach(row => {
+                                        table.rows[row.sortKey] = { ...row, _rowIndex: row.sortKey };
+                                    });
+                                    table.totalRows = totalRows + result.length;
+                                    table.loadedRows = Math.max(table.loadedRows ?? 0, startRow + result.length - 1);
                                 });
                             }
                         }
                     }
                 }
 
-                if (command.id === 'sheet.mutation.remove-row') {
-                    const params = command.params as any;
-                    const trigger = params?.trigger;
+                if (command.id === RemoveRowMutation.id) {
+                    const { range, subUnitId } = command.params ?? {};
+                    const startRow = range?.startRow;
+                    const endRow = range?.endRow;
+                    if (!subUnitId || !Number.isInteger(startRow) || !Number.isInteger(endRow) || startRow < 1 || endRow < startRow) return;
 
-                    if (trigger === 'univer.command.undo' || trigger === 'univer.command.redo') {
-                        const range = params.range;
-                        const subUnitId = params.subUnitId;
+                    const tableId = sheetIdMap.get(subUnitId) || subUnitId;
+                    const table = sheetData.tables.find(item => item.id === tableId);
+                    if (!table) return;
 
-                        if (range && subUnitId) {
-                            const dbId = sheetIdMap.get(subUnitId) || subUnitId;
-                            const table = sheetData.tables.find(t => t.id === dbId || t.id === subUnitId);
+                    const rowCount = endRow - startRow + 1;
+                    // The confirm command calls the remove command. Persist only the actual mutation.
+                    queueRowWrite(table.id, async () => {
+                        const totalRows = table.totalRows ?? getTableMaxRowIndex(table);
+                        if (!await deleteRows(table.id, startRow, rowCount)) return;
 
-                            if (table) {
-                                const startRow = range.startRow;
-                                const rowCount = (range.endRow - range.startRow + 1) || 1;
-                                deleteRows(table.id, startRow, rowCount).then((success) => {
-                                    if (success) {
-                                        // Update local data
-                                        for (let i = 0; i < rowCount; i++) {
-                                            delete table.rows[startRow + i];
-                                        }
-                                        // Update/Shift keys
-                                        const rowIndices = Object.keys(table.rows).map(Number).sort((a, b) => a - b);
-                                        for (const idx of rowIndices) {
-                                            if (idx >= startRow + rowCount) {
-                                                const newIdx = idx - rowCount;
-                                                table.rows[newIdx] = table.rows[idx];
-                                                delete table.rows[idx];
-                                                if (table.rows[newIdx]) (table.rows[newIdx] as any)._rowIndex = newIdx;
-                                            }
-                                        }
-                                        table.totalRows = Math.max(0, (table.totalRows ?? getTableMaxRowIndex(table)) - rowCount);
-                                        table.loadedRows = Math.max(0, Math.min(table.loadedRows ?? 0, table.totalRows));
-                                    }
-                                });
-                            }
+                        for (let index = startRow; index <= endRow; index++) {
+                            delete table.rows[index];
                         }
-                    }
+                        const indicesToShift = Object.keys(table.rows).map(Number)
+                            .filter(index => index > endRow)
+                            .sort((a, b) => a - b);
+                        indicesToShift.forEach(index => {
+                            const nextIndex = index - rowCount;
+                            table.rows[nextIndex] = { ...table.rows[index], _rowIndex: nextIndex };
+                            delete table.rows[index];
+                        });
+                        table.totalRows = Math.max(0, totalRows - rowCount);
+                        table.loadedRows = Math.max(0, Math.min(table.loadedRows ?? 0, table.totalRows));
+                    });
                 }
 
                 // Handle cut/move range operations directly.
@@ -3497,15 +3409,6 @@ const UniverSheet = function ({ projectId, tableId }: UniverSheetProps) {
                     const cellValue = params?.cellValue || params?.values || params?.value;
                     const commandRange = params?.range;
 
-                    // UNDO/REDO RACE CONDITION FIX:
-                    // When undoing a delete, Univer triggers 'sheet.mutation.insert-row' THEN 'sheet.mutation.set-range-values'.
-                    // Our 'insert-row' handler calls the backend asynchronously to restore rows.
-                    // We must wait for that to complete (and local table.rows to update) before processing 'set-range-values',
-                    // otherwise we won't find the restored row and might try to create a duplicate.
-                    if (trigger === 'univer.command.undo' || trigger === 'univer.command.redo') {
-                        await new Promise(resolve => setTimeout(resolve, 300));
-                    }
-
                     // IGNORE style inheritance when inserting a row directly under header
                     // Univer automatically copies styles from the row above (header).
                     // We don't want to persist header styles to the database for data rows.
@@ -3519,6 +3422,10 @@ const UniverSheet = function ({ projectId, tableId }: UniverSheetProps) {
                     const table = sheetData.tables.find(t => t.id === dbId || t.id === sheetId);
 
                     if (!table) return;
+                    // Univer replays restored cells immediately after the undo insert mutation.
+                    if (trigger === 'univer.command.undo' || trigger === 'univer.command.redo') {
+                        await pendingRowWrites.get(table.id);
+                    }
                     if (clearingTableIdsRef.current.has(table.id)) {
                         return;
                     }

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { ArrowRight, Users, Clock, FolderOpen, FileText, CalendarClock, AlertTriangle } from 'lucide-react';
+import { ArrowRight, Users, Clock, FolderOpen, FileText, CalendarClock, AlertTriangle, Signal, SquareCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatCellDisplayValue } from '@/lib/utils/cell-value';
 import { getTaskDueInfo, type TaskDueState } from '@/lib/utils/task-due-date';
@@ -105,6 +105,9 @@ const dueChipColors: Record<Exclude<TaskDueState, 'none'>, string> = {
     upcoming: 'bg-slate-50 text-slate-600 border-slate-200',
 };
 
+const kanbanChip = 'inline-flex min-w-0 max-w-full items-center gap-1 rounded border px-1.5 py-px text-[11px] font-medium leading-4';
+const kanbanNeutralChip = cn(kanbanChip, 'border-border/70 bg-background/60 text-muted-foreground');
+
 /**
  * Due-date chip. Rendered on every view so the same card reads the same way in
  * the Due lane and in its own stage column.
@@ -112,9 +115,11 @@ const dueChipColors: Record<Exclude<TaskDueState, 'none'>, string> = {
 function DueChip({
     dueDate,
     nowMs,
+    className,
 }: {
     dueDate: string | null;
     nowMs: number;
+    className?: string;
 }) {
     const dueInfo = getTaskDueInfo(dueDate, nowMs);
     if (dueInfo.state === 'none') return null;
@@ -127,6 +132,7 @@ function DueChip({
             className={cn(
                 'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
                 dueChipColors[dueInfo.state],
+                className,
             )}
         >
             <Icon aria-hidden="true" className="size-3" />
@@ -250,6 +256,12 @@ export default function TaskCard({
         : actionTitle;
     const kanbanHeaderEntries = previewEntries.slice(0, 2);
     const kanbanDetailEntries = previewEntries.slice(2);
+    const [firstPreview, secondPreview] = kanbanHeaderEntries;
+    const taskReference = firstPreview && secondPreview && /^[A-Z][A-Z0-9]*[-#_]\d[\w-]*$/i.test(firstPreview.value)
+        ? firstPreview.value
+        : undefined;
+    const kanbanTitle = (taskReference ? secondPreview?.value : kanbanHeaderEntries.map(entry => entry.value).join(' · '))
+        || taskTitle || actionTitle;
 
     const workflowForModal = {
         id: task.workflowId || '',
@@ -427,67 +439,57 @@ export default function TaskCard({
             </div>
         </div>
     ) : view === 'kanban' ? (
-        <article className="relative min-w-0 space-y-1.5 border-b border-border px-3 py-2.5 last:border-b-0 hover:bg-muted/40 focus-within:bg-muted/40">
-            <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
-                <h4 className="min-w-0 flex-1 basis-36 text-sm font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">
-                    {kanbanHeaderEntries.length > 0
-                        ? kanbanHeaderEntries.map((entry) => entry.value).join(' · ')
-                        : taskTitle || actionTitle}
-                </h4>
-                <span className={cn(
-                    'shrink-0 text-xs font-medium leading-snug',
-                    task.status === 'in_progress' ? 'text-status-blue' : 'text-muted-foreground',
-                )}>
+        <article className="relative grid min-w-0 shrink-0 gap-1.5 rounded-lg border border-border/75 bg-card px-2.5 py-2 shadow-sm transition-colors hover:border-primary-line focus-within:border-primary-line motion-reduce:transition-none">
+            <div className="flex min-w-0 items-center gap-1.5 text-[11px] font-medium leading-none text-muted-foreground">
+                <span className="inline-flex size-4 shrink-0 items-center justify-center rounded bg-blue-50 text-status-blue">
+                    <SquareCheck aria-hidden="true" className="size-3" />
+                </span>
+                <span className="min-w-0 flex-1 truncate">{taskReference || task.tableName || actionTitle}</span>
+                <time dateTime={task.createdAt} title={formatFullDate(task.createdAt)} className="shrink-0 whitespace-nowrap">
+                    {createdAtLabel}
+                </time>
+            </div>
+            <h4 className="text-[13px] font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">
+                {kanbanTitle}
+            </h4>
+            <div className="flex min-w-0 flex-wrap items-center gap-1">
+                {task.priority && task.priority !== 'normal' && (
+                    <span className={cn(kanbanChip, 'capitalize', priorityColors[task.priority] || priorityColors.normal)}>
+                        <Signal aria-hidden="true" className="size-3 shrink-0" />
+                        {task.priority}
+                    </span>
+                )}
+                <span className={kanbanNeutralChip}>
+                    <span aria-hidden="true" className={cn('size-1.5 shrink-0 rounded-full', statusBandColors[task.status] || 'bg-muted-foreground')} />
                     {statusLabel}
                 </span>
+                <DueChip dueDate={task.dueDate} nowMs={nowMs} className={kanbanChip} />
+                {showActionLabel && (
+                    <span className={kanbanNeutralChip}>
+                        <FileText aria-hidden="true" className="size-3 shrink-0 text-primary" />
+                        <span className="truncate">{actionTitle}</span>
+                    </span>
+                )}
+                {task.teamName && (
+                    <span className={kanbanNeutralChip}>
+                        <Users aria-hidden="true" className="size-3 shrink-0" />
+                        <span className="truncate">{task.teamName}</span>
+                    </span>
+                )}
+                {kanbanDetailEntries.map(({ key, value }) => (
+                    <span key={key} className={kanbanNeutralChip}>
+                        <span className="shrink-0 first-letter:uppercase">{key.replaceAll('_', ' ')}</span>
+                        <span className="min-w-0 truncate text-foreground">{value}</span>
+                    </span>
+                ))}
             </div>
-
-            {showActionLabel && (
-                <p className="break-words text-xs font-medium leading-snug text-primary">{actionTitle}</p>
-            )}
-            {(task.dueDate || (task.priority && task.priority !== 'normal')) && (
-                <div className="flex flex-wrap items-center gap-1.5">
-                    {task.priority && task.priority !== 'normal' && (
-                        <span className={cn(
-                            'rounded-md border px-2 py-0.5 text-xs font-medium capitalize',
-                            priorityColors[task.priority] || priorityColors.normal,
-                        )}>
-                            {task.priority}
-                        </span>
-                    )}
-                    <DueChip dueDate={task.dueDate} nowMs={nowMs} />
-                </div>
-            )}
-
-            {kanbanDetailEntries.length > 0 && (
-                <dl>
-                    {kanbanDetailEntries.map((entry) => (
-                        <div key={entry.key} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs leading-snug [overflow-wrap:anywhere]">
-                            <dt className="text-muted-foreground first-letter:uppercase">{entry.key.replaceAll('_', ' ')}</dt>
-                            <dd className="min-w-0 font-medium text-foreground">{entry.value}</dd>
-                        </div>
-                    ))}
-                </dl>
-            )}
-
-            <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
-                    {task.teamName && <span className="[overflow-wrap:anywhere]">{task.teamName}</span>}
-                    <time dateTime={task.createdAt} title={formatFullDate(task.createdAt)} className="whitespace-nowrap">
-                        {createdAtLabel}
-                    </time>
-                </div>
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleOpenForm}
-                    className="h-8 shrink-0 gap-1.5 border-border bg-card px-2 text-xs text-primary max-sm:after:absolute max-sm:after:inset-0 max-sm:after:content-['']"
-                >
-                    Open
-                    <ArrowRight aria-hidden="true" className="size-3.5" />
-                </Button>
-            </div>
+            <button
+                type="button"
+                data-task-card-open
+                className="absolute inset-0 cursor-pointer rounded-lg focus-visible:outline-offset-[-2px]"
+                aria-label={`Open ${taskReference ? `${taskReference}: ` : ''}${kanbanTitle}`}
+                onClick={handleOpenForm}
+            />
         </article>
     ) : (
         <div className="premium-card p-0 flex flex-col w-full min-w-0 min-h-[240px] group hover:shadow-2xl hover:translate-y-[-2px] transition-[transform,box-shadow] duration-300 border border-slate-100">

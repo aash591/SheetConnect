@@ -796,8 +796,8 @@ export async function insertRows(
     tableId: string,
     startRowIndex: number,
     count: number,
-    ids?: string[]
-): Promise<{ id: string }[] | null> {
+    ids?: Array<string | null>
+): Promise<Array<{ id: string; sortKey: number }> | null> {
     try {
         const response = await fetch('/api/admin/sheet/cell', {
             method: 'POST',

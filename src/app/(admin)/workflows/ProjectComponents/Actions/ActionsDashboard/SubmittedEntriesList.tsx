@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { ContentLoader, Skeleton } from '@/components/ui/Skeleton';
 import { SearchBar } from '@/components/ui/SearchBar';
+import { TaskSearchFilters } from './TaskSearchFilters';
+import type { TaskFilterAction, TaskSearchFilter } from '@/lib/utils/task-search-filters';
 import { DEFAULT_TABLE_PAGE_SIZE, usePersistentTablePageSize } from '@/lib/admin/usePersistentTablePageSize';
 import {
     Select,
@@ -381,12 +383,17 @@ export default function SubmittedEntriesList({ projectId }: SubmittedEntriesList
     const [refreshing, setRefreshing] = useState(false);
     const [fetchError, setFetchError] = useState(false);
     const [searchInput, setSearchInput] = useState('');
+    const [filterState, setFilterState] = useState<{ projectId?: string; filters: TaskSearchFilter[] }>();
+    const [filterOptions, setFilterOptions] = useState<{ projectId?: string; actions: TaskFilterAction[] }>();
+    const actionFilters = filterState?.projectId === projectId ? filterState?.filters ?? [] : [];
+    const serializedFilters = actionFilters.length ? JSON.stringify(actionFilters) : '';
     const [selectedWorkflowId, setSelectedWorkflowId] = useState('');
     const [sortKey, setSortKey] = useState<SubmissionSortKey>('submitted_desc');
     const [perPage, setPerPage, isPageSizeReady] = usePersistentTablePageSize('sheetconnect:table-page-size:submissions', SUBMISSION_PAGE_SIZES);
     const [cursorHistory, setCursorHistory] = useState<Array<string | null>>([null]);
     const [cursorIndex, setCursorIndex] = useState(0);
     const debouncedSearch = useDebounce(searchInput, 400);
+    const hasAppliedSearch = Boolean(debouncedSearch.trim() || serializedFilters);
     const isMobile = useMediaQuery('(max-width: 768px)');
     const currentCursor = cursorHistory[cursorIndex] ?? null;
     const currentPage = cursorIndex + 1;
@@ -399,7 +406,8 @@ export default function SubmittedEntriesList({ projectId }: SubmittedEntriesList
     const [isSubmitSuccessOpen, setIsSubmitSuccessOpen] = useState(false);
     const [submittedFields, setSubmittedFields] = useState<ActionFormSubmittedField[]>([]);
 
-    const containerRef = useRef<HTMLDivElement>(null);
+    const resultsRef = useRef<HTMLDivElement>(null);
+    const requestRef = useRef<AbortController | null>(null);
     const chipRowRef = useRef<HTMLDivElement>(null);
     const [chipScrollState, setChipScrollState] = useState({ canScrollLeft: false, canScrollRight: false });
     const dragState = useRef({ isDragging: false, startX: 0, scrollLeft: 0, hasMoved: false });
@@ -419,13 +427,19 @@ export default function SubmittedEntriesList({ projectId }: SubmittedEntriesList
     }, [projectId]);
 
     // Fetch data
-    const fetchData = useCallback(async (isRefresh = false, signal?: AbortSignal) => {
+    const fetchData = useCallback(async (isRefresh = false) => {
+        requestRef.current?.abort();
+        const controller = new AbortController();
+        requestRef.current = controller;
+        const { signal } = controller;
         try {
             if (isRefresh) setRefreshing(true);
             else setLoading(true);
 
             const params = new URLSearchParams();
             params.set('limit', perPage.toString());
+            params.set('includeFilterActions', 'true');
+            if (serializedFilters) params.set('filters', serializedFilters);
             if (currentCursor) params.set('cursor', currentCursor);
             if (debouncedSearch) {
                 params.set('search', debouncedSearch);
@@ -440,7 +454,7 @@ export default function SubmittedEntriesList({ projectId }: SubmittedEntriesList
                 signal,
             });
             const json = await res.json();
-            if (signal?.aborted) return;
+            if (signal.aborted) return;
 
             if (res.ok && json.success) {
                 setFetchError(false);
@@ -448,28 +462,28 @@ export default function SubmittedEntriesList({ projectId }: SubmittedEntriesList
                 setPagination(json.data.pagination || EMPTY_PAGINATION);
                 setSummaryTotal(json.data.summaryTotal || 0);
                 setWorkflows(json.data.workflows || []);
+                setFilterOptions({ projectId, actions: json.data.filterActions ?? [] });
             } else {
                 setFetchError(true);
             }
         } catch (error) {
-            if (!signal?.aborted) {
+            if (!signal.aborted) {
                 setFetchError(true);
                 console.error('Failed to fetch submissions:', error);
             }
         } finally {
-            if (!signal?.aborted) {
+            if (!signal.aborted) {
                 setLoading(false);
                 setRefreshing(false);
             }
         }
-    }, [currentCursor, perPage, debouncedSearch, selectedWorkflowId, projectId, sortKey]);
+    }, [currentCursor, perPage, debouncedSearch, selectedWorkflowId, projectId, serializedFilters, sortKey]);
 
     useEffect(() => {
         if (!isPageSizeReady || !hasRestoredSort || restoredWorkflowKey !== getWorkflowStorageKey(projectId)) return;
 
-        const controller = new AbortController();
-        void fetchData(false, controller.signal);
-        return () => controller.abort();
+        void fetchData();
+        return () => requestRef.current?.abort();
     }, [fetchData, hasRestoredSort, isPageSizeReady, projectId, restoredWorkflowKey]);
 
     useEffect(() => {
@@ -522,6 +536,18 @@ export default function SubmittedEntriesList({ projectId }: SubmittedEntriesList
         setCursorHistory([null]);
         setCursorIndex(0);
     }, [debouncedSearch, selectedWorkflowId, perPage, projectId, sortKey]);
+
+    const applyActionFilters = (filters: TaskSearchFilter[]) => {
+        setFilterState({ projectId, filters });
+        setCursorHistory([null]);
+        setCursorIndex(0);
+        if (filters.length) persistWorkflowFilter('');
+    };
+
+    const applyWorkflowChip = (workflowId: string) => {
+        applyActionFilters([]);
+        persistWorkflowFilter(workflowId);
+    };
 
     // Check chip row scroll state
     const updateChipScroll = useCallback(() => {
@@ -618,10 +644,7 @@ export default function SubmittedEntriesList({ projectId }: SubmittedEntriesList
     };
 
     const scrollToTop = () => {
-        containerRef.current?.scrollIntoView({
-            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-            block: 'start',
-        });
+        if (resultsRef.current) resultsRef.current.scrollTop = 0;
     };
 
     const handlePreviousPage = () => {
@@ -653,17 +676,26 @@ export default function SubmittedEntriesList({ projectId }: SubmittedEntriesList
     // ──────────────────────────────────────────
 
     return (
-        <div ref={containerRef} className="flex h-full min-h-0 flex-col gap-2.5">
+        <div className="flex min-h-0 flex-1 flex-col gap-2.5">
             {/* ─── Top Bar: Search + Controls ─── */}
-            <div className="flex flex-col gap-2.5">
-                <div className="flex min-w-0 flex-nowrap items-center gap-1.5 sm:gap-2">
+            <div className="flex shrink-0 flex-col gap-2.5">
+                <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
                     <SearchBar
                         value={searchInput}
                         onChange={event => setSearchInput(event.target.value)}
-                        placeholder={isMobile ? 'Search' : 'Search submissions or dates...'}
-                        aria-label="Search submissions or dates"
-                        containerClassName="min-w-0 flex-1"
+                        placeholder={serializedFilters || selectedWorkflowId ? 'Search within filters…' : isMobile ? 'Search' : 'Search submissions or dates...'}
+                        aria-label={serializedFilters || selectedWorkflowId ? 'Search selected actions and fields' : 'Search submissions or dates'}
+                        containerClassName="min-w-0 flex-[1_1_100%] sm:flex-1"
                         className={searchInput ? 'h-9' : 'h-9 pr-2'}
+                        endControl={(
+                            <TaskSearchFilters
+                                key={projectId ?? 'all'}
+                                projectId={projectId}
+                                actions={filterOptions?.projectId === projectId ? filterOptions?.actions ?? [] : []}
+                                value={actionFilters}
+                                onChange={applyActionFilters}
+                            />
+                        )}
                     />
 
                     {/* Sort + Refresh */}
@@ -724,8 +756,8 @@ export default function SubmittedEntriesList({ projectId }: SubmittedEntriesList
                             <WorkflowFilter
                                 label="All"
                                 count={summaryTotal}
-                                active={!selectedWorkflowId}
-                                onClick={() => handleChipClick(() => persistWorkflowFilter(''))}
+                                active={!selectedWorkflowId && !serializedFilters}
+                                onClick={() => handleChipClick(() => applyWorkflowChip(''))}
                             />
                             {workflows.map(workflow => (
                                 <WorkflowFilter
@@ -733,7 +765,7 @@ export default function SubmittedEntriesList({ projectId }: SubmittedEntriesList
                                     label={workflow.workflowName}
                                     count={workflow.count}
                                     active={selectedWorkflowId === workflow.workflowId}
-                                    onClick={() => handleChipClick(() => persistWorkflowFilter(
+                                    onClick={() => handleChipClick(() => applyWorkflowChip(
                                         selectedWorkflowId === workflow.workflowId ? '' : workflow.workflowId
                                     ))}
                                 />
@@ -778,20 +810,23 @@ export default function SubmittedEntriesList({ projectId }: SubmittedEntriesList
                         <div className="space-y-2 rounded-lg border border-border bg-card p-4">
                             <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
                                 <Inbox className="size-4 text-muted-foreground" aria-hidden="true" />
-                                {debouncedSearch ? 'No matching submissions' : 'No submissions yet'}
+                                {hasAppliedSearch ? 'No matching submissions' : 'No submissions yet'}
                             </h3>
                             <p className="break-words text-sm text-muted-foreground">
-                                {debouncedSearch
-                                    ? `No submissions match “${debouncedSearch}”.`
+                                {hasAppliedSearch
+                                    ? 'No submissions match the current search and filters.'
                                     : 'Completed actions appear here.'}
                             </p>
-                            {debouncedSearch && (
+                            {hasAppliedSearch && (
                                 <button
                                     type="button"
-                                    onClick={() => setSearchInput('')}
+                                    onClick={() => {
+                                        setSearchInput('');
+                                        applyWorkflowChip('');
+                                    }}
                                     className="rounded-md border border-border px-2.5 py-1.5 text-sm font-medium hover:bg-muted"
                                 >
-                                    Clear search
+                                    Clear search and filters
                                 </button>
                             )}
                         </div>
@@ -799,6 +834,7 @@ export default function SubmittedEntriesList({ projectId }: SubmittedEntriesList
 
                     {!loading && !fetchError && entries.length > 0 && (
                         <div
+                            ref={resultsRef}
                             role="region"
                             aria-label="Submission results"
                             tabIndex={0}

@@ -1,18 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { UniverSheet } from '@workflows/grid';
-import ProjectHeader from '@workflows/ProjectHeader';
 import { useParams } from 'next/navigation';
 import { Download } from 'lucide-react';
 import { ExportDialog } from '@/components/ui/ExportDialog';
 import { useProjectPermissions } from '@/hooks/useProjectPermissions';
+import { ProjectHeaderActionsContext } from '@/lib/admin/ProjectHeaderTargetContext';
 import NoAccessEmptyState from '@workflows/NoAccessEmptyState';
 
 export default function ProjectPage() {
     const params = useParams();
     const projectId = params.projectId as string;
     const [showExportDialog, setShowExportDialog] = useState(false);
+    const headerActions = useContext(ProjectHeaderActionsContext);
     const { can, loading: permissionsLoading } = useProjectPermissions(projectId);
 
     if (!projectId) return null;
@@ -64,9 +66,7 @@ export default function ProjectPage() {
 
     return (
         <div className="h-full flex flex-col">
-            <ProjectHeader
-                projectId={projectId}
-                rightActions={!permissionsLoading && canViewSheets ? (
+            {headerActions && canViewSheets && createPortal(
                     <button
                         onClick={() => setShowExportDialog(true)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 bg-card border border-slate-200 rounded-md hover:bg-emerald-50 hover:text-status-emerald hover:border-emerald-200 transition-all duration-200 shadow-sm"
@@ -74,10 +74,10 @@ export default function ProjectPage() {
                     >
                         <Download className="h-3.5 w-3.5" />
                         <span className="hidden sm:inline">Export Excel</span>
-                    </button>
-                ) : undefined}
-            />
-            <div className="flex-1 min-h-0 overflow-hidden animate-fade-in">
+                    </button>,
+                headerActions,
+            )}
+            <div className="flex-1 min-h-0 overflow-hidden motion-safe:animate-fade-in">
                 {permissionsLoading ? (
                     <div className="flex items-center justify-center h-full text-sm text-slate-500">
                         Loading permissions...

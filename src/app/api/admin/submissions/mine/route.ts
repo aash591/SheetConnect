@@ -1,4 +1,6 @@
-import { buildSearchDateCondition, parseSearchDateRange, searchTimeZone, type SearchDateRange } from '@/lib/utils/search-date';
+import { buildSearchDateCondition, parseSearchDateRange, searchTimeZone } from '@/lib/utils/search-date';
+import { parseTaskFilters } from '@/lib/utils/task-search-filters';
+import { buildActionFieldSearch, buildRowSearchCondition, getActionSearchFields } from '@/lib/services/sheet-search';
 /**
  * GET /api/admin/submissions/mine
  * Fetches rows submitted by the current user across all workflows they have access to.
@@ -17,7 +19,7 @@ import { getDrizzleDB } from '@/lib/drizzle/db';
 import { sheetCells } from '@/lib/drizzle/schema/sheet-cells';
 import { tableRows, workflows, tables, projects, tableColumns } from '@/lib/drizzle/schema';
 import { teamMembers } from '@/lib/drizzle/schema/teams';
-import { and, asc, count, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, or, sql } from 'drizzle-orm';
 import { getCurrentUser, hasMinRole } from '@/lib/shared/get-current-user';
 import {
     buildSheetRowShell,
@@ -85,16 +87,6 @@ function buildHasCellsCondition() {
         SELECT 1
         FROM ${sheetCells}
         WHERE ${sheetCells.rowId} = ${tableRows.id}
-    )`;
-}
-
-function buildRowSearchCondition(loweredLikePattern: string, dateRange: SearchDateRange | null) {
-    return sql`EXISTS (
-        SELECT 1
-        FROM ${sheetCells}
-        WHERE ${sheetCells.rowId} = ${tableRows.id}
-          AND (LOWER(COALESCE(${sheetCells.textValue}, '')) LIKE ${loweredLikePattern}
-            ${dateRange ? sql`OR ${buildSearchDateCondition(sheetCells.dateValue, dateRange)}` : sql``})
     )`;
 }
 
@@ -205,6 +197,11 @@ export async function GET(request: NextRequest) {
 
         const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '20', 10)));
         const searchTerm = searchParams.get('search')?.trim() || '';
+        const filters = parseTaskFilters(searchParams.get('filters'));
+        if (!filters) {
+            return NextResponse.json({ success: false, error: 'Invalid submission filters' }, { status: 400 });
+        }
+        const includeFilterActions = searchParams.get('includeFilterActions') === 'true';
         const hasSearch = searchTerm.length > 0;
         const dateRange = parseSearchDateRange(searchTerm);
         const timeZone = dateRange ? searchTimeZone(searchParams.get('timeZone')) : 'UTC';
@@ -297,8 +294,9 @@ export async function GET(request: NextRequest) {
         }
 
         const workflowMeta: Record<string, WorkflowMeta> = {};
-        const tableIds = Array.from(new Set(targetWorkflows.map((workflow) => workflow.tableId).filter(Boolean))) as string[];
-        const projectIds = Array.from(new Set(targetWorkflows.map((workflow) => workflow.projectId).filter(Boolean))) as string[];
+        const metadataWorkflows = includeFilterActions ? projectScopedWorkflows : targetWorkflows;
+        const tableIds = Array.from(new Set(metadataWorkflows.map((workflow) => workflow.tableId).filter(Boolean))) as string[];
+        const projectIds = Array.from(new Set(metadataWorkflows.map((workflow) => workflow.projectId).filter(Boolean))) as string[];
 
         const [tableInfoRows, projectInfoRows, tableColumnRows] = await Promise.all([
             tableIds.length > 0
@@ -319,15 +317,17 @@ export async function GET(request: NextRequest) {
                         id: tableColumns.id,
                         tableId: tableColumns.tableId,
                         columnName: tableColumns.columnName,
+                        displayName: tableColumns.displayName,
                     })
                     .from(tableColumns)
                     .where(sql`${tableColumns.tableId} IN (${sql.join(tableIds.map((id) => sql`${id}`), sql`, `)})`)
-                : Promise.resolve([] as Array<{ id: string; tableId: string | null; columnName: string }>),
+                : Promise.resolve([] as Array<{ id: string; tableId: string | null; columnName: string; displayName: string | null }>),
         ]);
 
         const tableInfoMap: Record<string, string> = {};
         const projectInfoMap: Record<string, string> = {};
         const tableColumnNameMap = new Map<string, string>();
+        const tableColumnLabelMap = new Map<string, string>();
         tableInfoRows.forEach((row) => {
             tableInfoMap[row.id] = row.displayName || '';
         });
@@ -337,6 +337,7 @@ export async function GET(request: NextRequest) {
         tableColumnRows.forEach((row) => {
             if (row.tableId) {
                 tableColumnNameMap.set(`${row.tableId}:${row.id}`, row.columnName);
+                tableColumnLabelMap.set(`${row.tableId}:${row.id}`, row.displayName || row.columnName);
             }
         });
 
@@ -422,6 +423,15 @@ export async function GET(request: NextRequest) {
             }))
             .filter((workflow) => workflow.count > 0);
 
+        const filterActions = actionsInTriggerOrder
+            .filter(({ id, tableId }) => tableId && (workflowSummaryCountMap.get(id) ?? 0) > 0)
+            .map(({ id, name, projectId, tableId, formConfig }) => ({
+                id,
+                name,
+                projectName: projectId ? projectInfoMap[projectId] ?? null : null,
+                fields: getActionSearchFields(formConfig, (columnId) => tableColumnLabelMap.get(`${tableId}:${columnId}`)),
+            }));
+
         const workflowMetaRows = Object.values(workflowMeta);
         if (workflowMetaRows.length === 0) {
             return NextResponse.json({
@@ -431,6 +441,7 @@ export async function GET(request: NextRequest) {
                     pagination: buildEmptyPagination(limit),
                     summaryTotal,
                     workflows: workflowSummaries,
+                    ...(includeFilterActions && { filterActions }),
                 },
             });
         }
@@ -447,14 +458,38 @@ export async function GET(request: NextRequest) {
         const allTableIds = Object.keys(tableIdToWorkflowMap);
         const targetWorkflowIds = targetWorkflows.map((workflow) => workflow.id);
         const targetWorkflowIdArraySql = buildUuidArraySql(targetWorkflowIds);
+        const filterActionsById = new Map(filterActions.map((action) => [action.id, action]));
+        const restrictActions = filters.length > 0;
+        const textSearchCondition = hasSearch
+            ? or(
+                buildRowSearchCondition(loweredLikePattern, dateRange),
+                ...(dateRange ? [
+                    buildSearchDateCondition(tableRows.submittedAtLatest, dateRange, timeZone),
+                    buildSearchDateCondition(tableRows.createdAt, dateRange, timeZone),
+                ] : []),
+            )
+            : undefined;
+        const actionMatches = filters.flatMap(({ actionId, fields }) => {
+            const workflow = workflowMeta[actionId];
+            const action = filterActionsById.get(actionId);
+            if (!workflow || !action) return [];
+
+            return [{ actionId, condition: and(
+                eq(tableRows.tableId, workflow.tableId),
+                sql`${tableRows.submittedWorkflowIds} @> ARRAY[${actionId}::uuid]`,
+                buildActionFieldSearch(fields, action, { term: searchTerm, dateRange, fallback: textSearchCondition }),
+            ) }];
+        });
+        const matchedActionIds = actionMatches.length > 0
+            ? sql<string[]>`array_remove(ARRAY[${sql.join(actionMatches.map(({ actionId, condition }) =>
+                sql`CASE WHEN ${condition} THEN ${actionId}::uuid END`), sql`, `)}], NULL)`
+            : sql<string[]>`ARRAY[]::uuid[]`;
 
         const filterConditions = [
             sql`${tableRows.tableId} IN (${sql.join(allTableIds.map((id) => sql`${id}`), sql`, `)})`,
             buildHasCellsCondition(),
             sql`${tableRows.submittedWorkflowIds} && ${targetWorkflowIdArraySql}`,
-            ...(hasSearch ? [sql`(${buildRowSearchCondition(loweredLikePattern, dateRange)}
-                ${dateRange ? sql`OR ${buildSearchDateCondition(tableRows.submittedAtLatest, dateRange, timeZone)}
-                    OR ${buildSearchDateCondition(tableRows.createdAt, dateRange, timeZone)}` : sql``})`] : []),
+            restrictActions ? or(...actionMatches.map(({ condition }) => condition)) ?? sql`false` : textSearchCondition,
         ];
 
         const sortColumn = sortKey === 'row_order_asc' || sortKey === 'row_order_desc'
@@ -503,6 +538,7 @@ export async function GET(request: NextRequest) {
                     sheetRowOrder: rowOrderExpression,
                     createdAt: tableRows.createdAt,
                     updatedAt: tableRows.updatedAt,
+                    matchedActionIds: restrictActions ? matchedActionIds : sql<null>`null`,
                 })
                 .from(tableRows)
                 .where(and(...filterConditions, ...(cursorCondition ? [cursorCondition] : [])))
@@ -556,7 +592,7 @@ export async function GET(request: NextRequest) {
                 const workflowIdsFromArray: string[] = Array.isArray(rowDataObj._submittedWorkflowIds)
                     ? rowDataObj._submittedWorkflowIds.map((value: unknown) => String(value))
                     : [];
-                const referencedWorkflowIds = Array.from(new Set(workflowIdsFromArray));
+                const referencedWorkflowIds = Array.from(new Set(row.matchedActionIds ?? workflowIdsFromArray));
 
                 let workflowIds = referencedWorkflowIds.filter((id) => {
                     const meta = workflowIdToMetaMap[id];
@@ -678,6 +714,7 @@ export async function GET(request: NextRequest) {
                     },
                 summaryTotal,
                 workflows: workflowSummaries,
+                ...(includeFilterActions && { filterActions }),
             },
         });
     } catch (error) {

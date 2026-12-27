@@ -1,16 +1,17 @@
-![SheetConnect — From sheets to workflows](docs/assets/banner.png)
-
-# Turn spreadsheet data into work that moves.
-
-SheetConnect brings sheets, forms, assigned tasks, and charts into one workspace. Collect information, route it to the right people, and track progress from the same data.
-
-## See it in action
-
-Live app recording: spreadsheet editing → conditional fields → assigned tasks → form submission → submission history → charts.
-
-<img src="docs/assets/demo.webp" alt="Autoplaying live SheetConnect recording with cursor movements, menus, typing, form submission, saved responses, and chart animations" width="960" height="540">
-
-[View the screenshot tour](docs/README.md#product-tour)
+<div align="center">
+  <img src="public/logo/sheetconnect.png" alt="SheetConnect logo" width="96" height="96">
+  <h1>SheetConnect</h1>
+  <hr>
+  <p><strong>From sheets to workflows.</strong></p>
+  <p>Organize data, collect responses, assign tasks, and track progress in one self-hosted workspace.</p>
+  <p>
+    <a href="docs/setup/README.md">Get started</a> ·
+    <a href="docs/README.md#product-tour">Screenshot tour</a> ·
+    <a href="docs/features/README.md">Features</a>
+  </p>
+  <img src="docs/assets/demo.webp" alt="SheetConnect demo showing spreadsheet editing, conditional fields, assigned tasks, form submission, submission history, and charts" width="960">
+  <p><em>Sheet editing → conditional fields → assigned tasks → submissions → charts</em></p>
+</div>
 
 ## From data to done
 

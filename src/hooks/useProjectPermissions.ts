@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import type { TeamPermissions, PermissionScope, PermissionAction } from '@/lib/shared/permission-model';
 import { TEAM_PERMISSION_EMPTY } from '@/lib/shared/permission-model';
 
@@ -26,6 +26,18 @@ interface UseProjectPermissionsReturn {
     refresh: () => void;
 }
 
+export const ProjectPermissionsContext = createContext<{
+    projectId: string;
+    access: UseProjectPermissionsReturn;
+} | null>(null);
+
+export function useProjectPermissions(projectId?: string): UseProjectPermissionsReturn {
+    const project = useContext(ProjectPermissionsContext);
+    const sharedAccess = project && project.projectId === projectId ? project.access : null;
+    const localAccess = useFetchedProjectPermissions(sharedAccess ? undefined : projectId);
+    return sharedAccess ?? localAccess;
+}
+
 /**
  * Hook to retrieve the current user's resolved permissions for a specific project.
  * Returns helper utilities to check individual permissions.
@@ -34,62 +46,27 @@ interface UseProjectPermissionsReturn {
  * const { can, loading, isPrivileged } = useProjectPermissions(projectId);
  * if (can('charts', 'create')) { showCreateButton(); }
  */
-export function useProjectPermissions(projectId?: string): UseProjectPermissionsReturn {
-    const [loading, setLoading] = useState(true);
-    const [data, setData] = useState<ProjectPermissionsData>({
-        canAccess: false,
-        isSuperAdmin: false,
-        isOwner: false,
-        permissions: { ...TEAM_PERMISSION_EMPTY },
-    });
-
-    const fetchPermissions = useCallback(async () => {
-        if (!projectId) {
-            setLoading(false);
-            return;
-        }
-
-        setLoading(true);
-        try {
-            const res = await fetch(`/api/admin/projects/${projectId}/permissions`, {
-                credentials: 'include',
-            });
-            const json = await res.json();
-            if (json.success && json.data) {
-                setData({
-                    canAccess: json.data.canAccess,
-                    isSuperAdmin: json.data.isSuperAdmin,
-                    isOwner: json.data.isOwner,
-                    permissions: json.data.permissions || TEAM_PERMISSION_EMPTY,
-                });
-            }
-        } catch (err) {
-            console.error('Failed to fetch project permissions:', err);
-        } finally {
-            setLoading(false);
-        }
+function useFetchedProjectPermissions(projectId?: string): UseProjectPermissionsReturn {
+    const [result, setResult] = useState<{ projectId: string; data: ProjectPermissionsData } | null>(null);
+    const current = result?.projectId === projectId ? result : null;
+    const loading = Boolean(projectId) && current === null;
+    const data = current?.data ?? emptyProjectAccess;
+    const fetchPermissions = useCallback(() => {
+        if (!projectId) return;
+        const controller = new AbortController();
+        void requestPermissions(projectId, controller.signal).then(next => {
+            if (!controller.signal.aborted) setResult({ projectId, data: next });
+        });
+        return () => controller.abort();
     }, [projectId]);
 
-    useEffect(() => {
-        fetchPermissions();
-    }, [fetchPermissions]);
+    useEffect(fetchPermissions, [fetchPermissions]);
 
     const isPrivileged = data.isSuperAdmin || data.isOwner;
-
-    const can = useCallback(<T extends PermissionScope>(
-        scope: T,
-        action: PermissionAction<T>
-    ): boolean => {
-        // While loading, default to hiding restricted items
-        if (loading) return false;
-        // If the user cannot access this project, deny all
-        if (!data.canAccess) return false;
-        // Privileged users (super_admin / owner) can do everything
-        if (isPrivileged) return true;
-        // Check from the merged team permissions
-        const scopePerms = data.permissions[scope] as unknown as Record<string, boolean>;
-        return Boolean(scopePerms?.[String(action)]);
-    }, [loading, isPrivileged, data.permissions]);
+    const can = useCallback(<T extends PermissionScope>(scope: T, action: PermissionAction<T>): boolean => {
+        const scopePermissions = data.permissions[scope] as unknown as Record<string, boolean>;
+        return data.canAccess && (isPrivileged || Boolean(scopePermissions?.[String(action)]));
+    }, [data.canAccess, data.permissions, isPrivileged]);
 
     return {
         loading,
@@ -99,4 +76,29 @@ export function useProjectPermissions(projectId?: string): UseProjectPermissions
         can,
         refresh: fetchPermissions,
     };
+}
+
+const emptyProjectAccess: ProjectPermissionsData = {
+    canAccess: false,
+    isSuperAdmin: false,
+    isOwner: false,
+    permissions: TEAM_PERMISSION_EMPTY,
+};
+
+async function requestPermissions(projectId: string, signal: AbortSignal): Promise<ProjectPermissionsData> {
+    try {
+        const response = await fetch(`/api/admin/projects/${projectId}/permissions`, { credentials: 'include', signal });
+        const { success, data } = await response.json();
+        if (response.ok && success && data) {
+            return {
+                canAccess: data.canAccess,
+                isSuperAdmin: data.isSuperAdmin,
+                isOwner: data.isOwner,
+                permissions: data.permissions || TEAM_PERMISSION_EMPTY,
+            };
+        }
+    } catch (error) {
+        if (!signal.aborted) console.error('Failed to fetch project permissions:', error);
+    }
+    return emptyProjectAccess;
 }

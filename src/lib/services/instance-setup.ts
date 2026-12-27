@@ -8,11 +8,20 @@ import { seedExampleProject } from './example-project';
 
 export async function isSetupRequired(): Promise<boolean> {
   const db = getDrizzleDB();
-  const [marker, users] = await Promise.all([
-    db.select({ id: instanceSetup.id }).from(instanceSetup).limit(1),
-    db.select({ id: adminUsers.id }).from(adminUsers).limit(1),
-  ]);
-  return !marker.length && !users.length;
+  const users = await db.select({ id: adminUsers.id }).from(adminUsers).limit(1);
+  if (users.length) return false;
+
+  const marker = await db.select({ id: instanceSetup.id }).from(instanceSetup).limit(1);
+  return !marker.length;
+}
+
+export async function getSetupPageStatus(): Promise<'required' | 'complete' | 'unavailable'> {
+  try {
+    return await isSetupRequired() ? 'required' : 'complete';
+  } catch (error) {
+    console.warn('Could not check installation setup:', error);
+    return 'unavailable';
+  }
 }
 
 export async function createInitialAdmin(input: { name: string; email: string; password: string }): Promise<boolean> {

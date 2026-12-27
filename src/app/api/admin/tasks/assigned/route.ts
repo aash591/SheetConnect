@@ -1,4 +1,6 @@
-import { buildSearchDateCondition, parseSearchDateRange, searchTimeZone, type SearchDateRange } from '@/lib/utils/search-date';
+import { buildSearchDateCondition, parseSearchDateRange, searchTimeZone } from '@/lib/utils/search-date';
+import { parseTaskFilters } from '@/lib/utils/task-search-filters';
+import { buildActionFieldSearch, buildRowSearchCondition, getActionSearchFields } from '@/lib/services/sheet-search';
 /**
  * Assigned Tasks API
  * Fetches pending/in_progress tasks for the current user
@@ -12,7 +14,6 @@ import { buildSearchDateCondition, parseSearchDateRange, searchTimeZone, type Se
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { getDrizzleDB } from '@/lib/drizzle/db';
-import { sheetCells } from '@/lib/drizzle/schema/sheet-cells';
 import { tasks } from '@/lib/drizzle/schema/tasks';
 import { tableRows } from '@/lib/drizzle/schema/table-rows';
 import { tableColumns } from '@/lib/drizzle/schema/table-columns';
@@ -32,16 +33,6 @@ import {
     buildSheetRowShell,
     hydrateRowsAcrossTablesFromSparseCells,
 } from '@/lib/services/sheet-row-storage';
-
-function buildRowSearchMatchCondition(loweredLikePattern: string, dateRange: SearchDateRange | null) {
-    return sql`EXISTS (
-        SELECT 1
-        FROM ${sheetCells}
-        WHERE ${sheetCells.rowId} = ${tableRows.id}
-          AND (LOWER(COALESCE(${sheetCells.textValue}, '')) LIKE ${loweredLikePattern}
-            ${dateRange ? sql`OR ${buildSearchDateCondition(sheetCells.dateValue, dateRange)}` : sql``})
-    )`;
-}
 
 function buildTaskGroupIdentity(params: {
     projectId: string | null;
@@ -294,6 +285,10 @@ export async function GET(request: NextRequest) {
         const page = Math.max(1, parseInt(searchParams.get('page') || '1'));
         const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '20')));
         const searchTerm = searchParams.get('search')?.trim() || '';
+        const taskFilters = parseTaskFilters(searchParams.get('filters'));
+        if (!taskFilters) {
+            return NextResponse.json({ success: false, error: 'Invalid task filters' }, { status: 400 });
+        }
         const projectId = searchParams.get('projectId')?.trim() || '';
         const includeGroupTasks = searchParams.get('includeGroupTasks') === 'true';
         const paginateGroupTasks = searchParams.get('paginateGroupTasks') === 'true' && includeGroupTasks;
@@ -343,6 +338,7 @@ export async function GET(request: NextRequest) {
             .select({
                 id: workflows.id,
                 name: workflows.name,
+                projectName: sql<string | null>`(select ${projects.name} from ${projects} where ${projects.id} = ${workflows.projectId})`,
                 stageNumber: workflows.stageNumber,
                 tableId: workflows.tableId,
                 createdAt: workflows.createdAt,
@@ -369,6 +365,29 @@ export async function GET(request: NextRequest) {
                 return !isUserAssignedToWorkflowAssignments({ assignments, userId: user.id, userTeamIds });
             })
             .map((workflow) => workflow.id);
+
+        const staleWorkflowSet = new Set(staleWorkflowIds);
+        const searchableWorkflows = workflowRows.filter((workflow) =>
+            workflow.openWorkflowId && !staleWorkflowSet.has(workflow.id)
+        );
+        const searchableTableIds = Array.from(new Set(searchableWorkflows.flatMap(({ tableId }) => tableId ? [tableId] : [])));
+        const columns = (kanbanView || taskFilters.length > 0) && searchableTableIds.length > 0
+            ? await db.select({
+                id: tableColumns.id,
+                tableId: tableColumns.tableId,
+                name: tableColumns.columnName,
+                displayName: tableColumns.displayName,
+            }).from(tableColumns).where(inArray(tableColumns.tableId, searchableTableIds))
+            : [];
+        const columnsById = new Map(columns.map((column) => [column.id, column]));
+        const filterActions = searchableWorkflows.map(({ id, name, projectName, formConfig, tableId }) => {
+            const fields = getActionSearchFields(formConfig, (columnId) => {
+                const column = columnsById.get(columnId);
+                return column && column.tableId === tableId ? column.displayName || column.name : undefined;
+            });
+            return { id, name, projectName, fields };
+        });
+        const filterActionsById = new Map(filterActions.map((action) => [action.id, action]));
 
         if (staleWorkflowIds.length > 0) {
             const resolvedAt = new Date();
@@ -398,21 +417,27 @@ export async function GET(request: NextRequest) {
                 : []),
         ];
 
-        const searchConditions = hasSearch
-            ? [
-                or(
+        const textSearchCondition = hasSearch
+            ? or(
                     ilike(tasks.title, likePattern),
                     sql`LOWER(COALESCE(${tasks.displayData}::text, '')) LIKE ${loweredLikePattern}`,
                     ilike(workflows.name, likePattern),
                     ilike(projects.name, likePattern),
-                    buildRowSearchMatchCondition(loweredLikePattern, dateRange),
+                    buildRowSearchCondition(loweredLikePattern, dateRange),
                     ...(dateRange ? [
                         buildSearchDateCondition(tasks.dueDate, dateRange, timeZone),
                         buildSearchDateCondition(tasks.createdAt, dateRange, timeZone),
                     ] : [])
                 )
-            ]
-            : [];
+            : undefined;
+        const actionConditions = taskFilters.flatMap(({ actionId, fields }) => {
+            const action = filterActionsById.get(actionId);
+            if (!action) return [];
+            return [and(eq(tasks.workflowId, actionId), buildActionFieldSearch(fields, action, {
+                term: searchTerm, dateRange, fallback: textSearchCondition,
+            }))];
+        });
+        const searchConditions = taskFilters.length ? [or(...actionConditions) ?? sql`false`] : [textSearchCondition];
 
         const whereConditions = and(
             ...sharedConditions,
@@ -831,7 +856,7 @@ export async function GET(request: NextRequest) {
             success: true,
             data: taskList,
             groupSummaries,
-            ...(kanbanView && { supplementalTaskIds }),
+            ...(kanbanView && { supplementalTaskIds, filterActions }),
             pagination: {
                 page: includeGroupTasks && !paginateGroupTasks ? 1 : responsePage,
                 limit: includeGroupTasks && !paginateGroupTasks ? Math.max(taskList.length, 1) : responseLimit,

@@ -293,7 +293,7 @@ function SidebarItem({ icon: Icon, label, href, active, expanded, items, isOpen,
         return (
             <div className="block group relative">
                 {href && href.trim() !== '' ? (
-                    <Link href={href} onClick={onMenuItemClick}>
+                    <Link href={href} onClick={onMenuItemClick} aria-current={pathname === href ? 'page' : undefined}>
                         {content}
                     </Link>
                 ) : (
@@ -309,7 +309,7 @@ function SidebarItem({ icon: Icon, label, href, active, expanded, items, isOpen,
     }
 
     return (
-        <Link href={href} className="block group relative" onClick={onMenuItemClick}>
+        <Link href={href} className="block group relative" onClick={onMenuItemClick} aria-current={pathname === href ? 'page' : undefined}>
             {content}
         </Link>
     );
@@ -318,10 +318,11 @@ function SidebarItem({ icon: Icon, label, href, active, expanded, items, isOpen,
 interface AdminSidebarProps {
     role?: string;
     isMobile?: boolean;
+    persistent?: boolean;
     onMenuItemClick?: () => void; // Called when a menu item is clicked (for closing mobile sidebar)
 }
 
-export function AdminSidebar({ role, isMobile = false, onMenuItemClick }: AdminSidebarProps) {
+export function AdminSidebar({ role, isMobile = false, persistent = false, onMenuItemClick }: AdminSidebarProps) {
     const { appName } = useAppConfig();
     const pathname = usePathname();
     const params = useParams();
@@ -331,8 +332,7 @@ export function AdminSidebar({ role, isMobile = false, onMenuItemClick }: AdminS
     const [projectsOpen, setProjectsOpen] = useState(isInProject);
     const { projects } = useAdminProjects();
 
-    // Effective expanded state: true if mobile or hovered
-    const isExpanded = isMobile || isHovered;
+    const isExpanded = isMobile || persistent || isHovered;
 
     const firmName = appName;
 
@@ -341,16 +341,18 @@ export function AdminSidebar({ role, isMobile = false, onMenuItemClick }: AdminS
     return (
         <aside
             className={cn(
-                "bg-card border-r border-border flex flex-col h-full transition-[width] motion-reduce:transition-none duration-300 ease-in-out z-50 overflow-hidden select-none",
-                isMobile ? "w-full" : (isExpanded ? "w-48" : "w-12")
+                "flex h-full flex-col overflow-hidden select-none",
+                persistent
+                    ? "w-52 bg-transparent"
+                    : cn("border-r border-border bg-card transition-[width] duration-300 ease-in-out motion-reduce:transition-none", isMobile ? "w-full" : isExpanded ? "w-48" : "w-12")
             )}
             onMouseEnter={() => !isMobile && setIsHovered(true)}
             onMouseLeave={() => !isMobile && setIsHovered(false)}
         >
             {/* Sidebar Header / Logo Area */}
             <div className={cn(
-                "h-16 flex items-center border-b border-slate-100/50 overflow-hidden whitespace-nowrap transition-all duration-300",
-                isMobile ? "px-4" : "px-2"
+                "flex h-16 items-center overflow-hidden whitespace-nowrap",
+                persistent ? "px-4" : cn("border-b border-slate-100/50", isMobile ? "px-4" : "px-2")
             )}>
                 <div className="flex items-center gap-3 text-lg font-semibold text-foreground">
                     <div className={cn("w-9 h-9 flex items-center justify-center flex-shrink-0", isMobile ? "" : "-ml-1")}>
@@ -367,7 +369,7 @@ export function AdminSidebar({ role, isMobile = false, onMenuItemClick }: AdminS
 
 
             {/* Scrollable Content */}
-            <div className={cn("flex-1 overflow-y-auto py-2 space-y-1 overflow-x-hidden min-w-0", isMobile ? "px-3" : "px-1")}>
+            <nav aria-label="Main navigation" className={cn("flex-1 overflow-y-auto py-2 space-y-1 overflow-x-hidden min-w-0", isMobile || persistent ? "px-3" : "px-1")}>
 
                 {/* Main Section */}
                 <div className="space-y-0.5">
@@ -433,7 +435,7 @@ export function AdminSidebar({ role, isMobile = false, onMenuItemClick }: AdminS
                     </div>
                 </div>
 
-            </div>
+            </nav>
         </aside>
     );
 }
