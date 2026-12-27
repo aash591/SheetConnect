@@ -2,7 +2,9 @@
 
 [All docs](../README.md) | [How-to](../how-to/README.md) | [Updates](updating.md)
 
-## 1. Docker
+Choose the option that fits how you want to run SheetConnect. These are separate options, not steps to complete in order. You can connect a domain after the app is running.
+
+## Run with Docker
 
 Install Docker with Compose, then download the project and create your environment file:
 
@@ -36,7 +38,7 @@ Open **[localhost:3000](http://localhost:3000)** and create your admin account. 
 
 Database data persists in a Docker volume with the included PostgreSQL, or in your own database. Uploads are in `./uploads`. Follow the [update guide](updating.md) before upgrading.
 
-## 2. Development
+## Run for development
 
 Install Node.js 26.15.1 LTS and npm. Use a PostgreSQL database reachable from your machine. Set its connection in `.env` and set `PROJECT_ENVIRONMENT=DEVELOPMENT`. For a local database, use `DB_HOST=localhost`.
 
@@ -49,7 +51,7 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000). Stop any Docker app using port 3000 first. When returning to the bundled Docker setup, restore `DB_HOST=postgres` and `PROJECT_ENVIRONMENT=PRODUCTION`.
 
-## 3. Build
+## Build it yourself
 
 For Node.js, with your database and `.env` configured:
 
@@ -69,7 +71,7 @@ docker compose up -d --no-build
 
 The Docker build updates both Compose files and `.env` to use the built version. For your own database, use the external Compose file in the last command.
 
-## 4. Use your domain
+## Connect your domain (optional)
 
 If your domain is on Cloudflare, install **cloudflared** on the same host as SheetConnect. Create a tunnel and point your hostname, such as `sheets.example.com`, to `http://localhost:3000`.
 
