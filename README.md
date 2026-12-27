@@ -25,18 +25,18 @@
 
 ## Why SheetConnect?
 
-I tried Airtable and NocoDB while developing this idea. I wanted **Excel-style editing for the people managing data, and focused forms and assigned tasks for the people doing the work**, on my own server.
+I wanted one place to manage a spreadsheet and the work that comes from it. Managers can edit the sheet. Staff can open their assigned tasks and fill out forms. You can run SheetConnect on your own server.
 
-For example: **New order → Review → Fulfilment → Completed.** Each stage opens a form for the assigned person, updates the same order, and can trigger the next task. Staff work from their task queue while managers work from the sheet and charts.
+For example, an order can move from **New → Review → Fulfilment → Completed**. Each person fills out a form for their step. Their answers update the order, and completing one step can assign the next.
 
-| What matters | SheetConnect | Airtable | NocoDB |
+| What you need | SheetConnect | Airtable | NocoDB |
 | --- | --- | --- | --- |
-| **Spreadsheet calculations** | Formulas in individual cells, ranges such as `SUM(F2:F20)`, and cell formatting through Univer | Formula fields apply to records; cross-record calculations use linked records and lookups | Computed formula fields reference named fields and linked records |
-| **Staff-facing workflow** | Actions define the form, trigger, and assignees; task queues and submission history are built in | Configure record-review pages, current-user filters, and automations | Build record-review, form, and detail pages with apps and workflows |
-| **Stage handoffs** | Submitting a task form can change a status and trigger the next assigned action on that row | Assemble the handoff with record updates, automations, and interface actions | Assemble the handoff with record-change workflows and app pages |
-| **Self-hosted access controls** | Project teams, sheet protection, and action/chart assignments in this app | Managed cloud service | Community includes roles; Business adds teams and table/field permissions |
+| **Working with data** | Edit cells and use formulas like in a spreadsheet. | Calculate values in fields. | Calculate values in fields. |
+| **Tasks for staff** | Staff see the forms and tasks assigned to them. | Set up pages and rules for staff. | Build pages and workflows for staff. |
+| **Passing work along** | Completing a form can assign the next task. | Connect steps with automations. | Connect steps with workflows. |
+| **Running it** | Run it on your server and control who can access each project. | Hosted by Airtable. | Run it on your server; some access controls require the Business plan. |
 
-The main gap SheetConnect addresses is **a cell-based spreadsheet and an assigned-form workflow packaged together**. Airtable and NocoDB can build review workflows too; SheetConnect supplies this particular workflow directly instead of asking you to design its task screens. You manage its hosting and maintenance.
+SheetConnect gives you a spreadsheet and an assigned task list in the same app. Your team can work through the steps without building a separate task screen for each one.
 
 Sources checked December 17, 2026: [Airtable formulas](https://support.airtable.com/articles/8772429326-getting-started-with-the-airtable-formula-field), [record updates and interfaces](https://support.airtable.com/articles/3684762465-Updating-records-using-a-form-in-Airtable), [NocoDB formulas](https://nocodb.com/docs/product/tables/fields/field-types/formula/formula), [review/form apps](https://product-feed.nocodb.com/docs/classic-apps), and [self-hosted feature tiers](https://nocodb.com/pricing).
 
